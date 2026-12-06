@@ -7,7 +7,7 @@
 // UI: write another function with the same input and output, and choose which
 // one to call in `getRecommender()` below.
 
-import { INSTRUMENTS, LEVELS, GOALS, REVIEW } from './templates.js'
+import { INSTRUMENTS, LEVELS, GOALS, REVIEW, PHASES, STATUS_PHASE } from './templates.js'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -75,7 +75,94 @@ export function generatePlan(profile, context = {}) {
     title: `${minutes}-minute ${inst.label.toLowerCase()} session`,
     goal,
     instrument,
-    pieceId: piece?.id ?? null,
+    pieceIds: piece ? [piece.id] : [],
+    segments,
+    reasons,
+    source: 'rules',
+  }
+}
+
+// Whole days from today until an event date ('YYYY-MM-DD'), in local time.
+export function daysUntil(dateKey, now = Date.now()) {
+  const [y, m, d] = dateKey.split('-').map(Number)
+  const today = new Date(now)
+  today.setHours(0, 0, 0, 0)
+  return Math.round((new Date(y, m - 1, d) - today) / DAY)
+}
+
+// Today's session for a long-term plan. Same output shape as generatePlan, so
+// the session timer runs both the same way.
+export function generateDailyPlan(plan, context = {}) {
+  const { repertoire = [], now = Date.now() } = context
+  const inst = INSTRUMENTS[plan.instrument] || INSTRUMENTS.other
+  const lvl = LEVELS[plan.level] || LEVELS.intermediate
+  const minutes = plan.minutes
+  const split = allocate(minutes)
+  const reasons = [
+    `${minutes} minutes split as warm-up ${split.warmup}, pieces ${split.focus}${split.support ? `, support ${split.support}` : ''}, review ${split.review}.`,
+  ]
+
+  // Rotate through the plan's pieces: the ones practiced longest ago come first.
+  const pieces = repertoire
+    .filter((p) => plan.pieceIds.includes(p.id))
+    .sort((a, b) => (a.lastPracticed || 0) - (b.lastPracticed || 0))
+  const todays = pieces.length >= 2 && split.focus >= 12 ? pieces.slice(0, 2) : pieces.slice(0, 1)
+
+  // With an event coming up, the calendar sets the minimum stage for every
+  // piece; a piece that is already further along keeps its own stage.
+  const days = plan.eventDate ? daysUntil(plan.eventDate, now) : null
+  const eventPhase = days == null || days < 0 ? null : days <= 7 ? 'performance' : days <= 28 ? 'polishing' : 'learning'
+  if (eventPhase) {
+    const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`
+    reasons.push(`Your event is ${when}, so pieces are at least at the ${PHASES[eventPhase].label.toLowerCase()} stage (learning until 4 weeks out, polishing until 1 week out, then performance).`)
+  } else if (days != null && days < 0) {
+    reasons.push('Your event date has passed, so each piece is worked according to its repertoire status. Edit the plan to set a new date.')
+  } else {
+    reasons.push('No event date, so each piece is worked according to its repertoire status.')
+  }
+  const ORDER = ['learning', 'polishing', 'performance']
+  const phaseOf = (piece) => {
+    const own = STATUS_PHASE[piece.status] ?? 'learning'
+    return eventPhase && ORDER.indexOf(eventPhase) > ORDER.indexOf(own) ? eventPhase : own
+  }
+  const fill = (t, piece) => t.replace('{tempo}', lvl.tempo).replace('{piece}', piece ? `"${piece.title}"` : 'your piece')
+
+  const segments = [{ title: 'Warm-up', minutes: split.warmup, text: inst.warmup }]
+  if (todays.length) {
+    const first = todays.length === 2 ? Math.round(split.focus * 0.6) : split.focus
+    todays.forEach((piece, i) => segments.push({
+      title: piece.title,
+      minutes: i === 0 ? first : split.focus - first,
+      text: fill(PHASES[phaseOf(piece)].focus, piece),
+    }))
+    reasons.push(`Picked ${todays.map((p) => p.title).join(' and ')} because ${todays.length > 1 ? 'they have' : 'it has'} gone the longest without practice.`)
+  } else {
+    segments.push({ title: 'Technique', minutes: split.focus, text: fill(GOALS.technique.focus) })
+    reasons.push('This plan has no pieces yet, so the main block is technique. Add pieces to the plan to work on repertoire.')
+  }
+
+  if (split.support) {
+    const phase = eventPhase ?? (todays[0] ? phaseOf(todays[0]) : 'learning')
+    const light = days != null && days >= 0 && days <= 1
+    segments.push({
+      title: light ? 'Keep it light' : `${PHASES[phase].label}: support`,
+      minutes: split.support,
+      text: light ? 'No drilling today. Play slowly and calmly so you go in fresh.' : fill(PHASES[phase].support, todays[0]),
+    })
+    if (light) reasons.push('The event is a day away or less, so the support block is kept light.')
+  } else {
+    reasons.push('Short session, so the support block was dropped to protect piece time.')
+  }
+  segments.push({ title: 'Review', minutes: split.review, text: REVIEW })
+  reasons.push(`Tempo advice set for the ${lvl.label.toLowerCase()} level.`)
+
+  return {
+    title: `${minutes}-minute ${inst.label.toLowerCase()} session`,
+    planName: plan.name,
+    planId: plan.id,
+    goal: eventPhase === 'performance' ? 'performance' : todays.length ? 'repertoire' : 'technique',
+    instrument: plan.instrument,
+    pieceIds: todays.map((p) => p.id),
     segments,
     reasons,
     source: 'rules',

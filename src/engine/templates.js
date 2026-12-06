@@ -53,3 +53,26 @@ export const GOALS = {
 }
 
 export const REVIEW = 'Repeat the hardest spot from today three times, then write one sentence about what to work on next time.'
+
+// Long-term plans: what to do with a piece at each stage of preparation.
+// With an event date the stage comes from how close the event is; without
+// one it comes from the piece's repertoire status.
+export const PHASES = {
+  learning: {
+    label: 'Learning',
+    focus: 'Work on {piece} in small sections: two to four measures at a time, {tempo}, then connect the sections.',
+    support: 'Scales and exercises {tempo} with the metronome. Raise the tempo by 4 bpm only after three clean repetitions.',
+  },
+  polishing: {
+    label: 'Polishing',
+    focus: 'Play {piece} in long sections, close to performance tempo. When something breaks, fix that spot slowly three times, then carry on.',
+    support: 'Loop the two hardest passages from today: slowly first, then at tempo.',
+  },
+  performance: {
+    label: 'Performance',
+    focus: 'Perform {piece} start to finish without stopping, as if for an audience. Record it if you can.',
+    support: 'Listen back to your recording, or run the piece in your head away from the instrument, and note one thing to fix.',
+  },
+}
+
+export const STATUS_PHASE = { learning: 'learning', polishing: 'polishing', ready: 'performance' }

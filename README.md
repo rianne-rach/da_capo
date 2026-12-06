@@ -12,12 +12,13 @@ npm run build    # one self-contained file in dist/index.html
 
 ## Features
 
-- **Practice plan builder**: choose instrument, level, goal and time to get a step-by-step plan
-- **Session timer**: counts down each segment and logs the session when you finish
-- **Metronome**: tempo slider with ±4 bpm steps, tap tempo, beats per bar with an accented downbeat
-- **Long-term plans**: build a multi-week plan with a weekly schedule (days, minutes, focus) and milestones. Logged sessions count toward it automatically; each plan shows a calendar of kept and missed days, completion rate, streak, and accountability notes (missed sessions, falling behind, overdue milestones). The Practice tab shows what today's plan calls for.
-- **Repertoire tracker**: pieces with status (learning / polishing / performance-ready) and when you last practiced them
-- **Progress dashboard**: weekly goal meter, 7-day chart, streak, time by goal, session history
+- **Home**: one Practice button. With one plan it starts today's session; with several it asks which plan; with none it opens Quick session
+- **My plans**: tailored long-term plans. Pick instrument, level, minutes per day, pieces from your repertoire and an optional event date. Each day the app generates a timed session (warm-up, piece blocks, support, review), rotating pieces and moving from learning to polishing (4 weeks out) to performance (final week)
+- **Quick session**: the one-off plan builder (instrument, level, goal, time)
+- **Session timer**: counts down each segment and logs the session when you finish; it keeps running while you visit other pages
+- **Metronome**: bottom sheet from the header icon; woodblock tick, ±4 bpm, tap tempo, beats per bar with accented downbeat. Keeps playing while the sheet is closed
+- **Repertoire tracker** and **Progress dashboard** (weekly goal, 7-day chart, streak, time by goal, history)
+- **Settings**: dark mode (or match system), colour themes, header style, spacing, text size
 - Data is saved in the browser with localStorage
 
 ## Project structure
@@ -25,24 +26,29 @@ npm run build    # one self-contained file in dist/index.html
 ```
 src/
   engine/
-    templates.js    practice activities as plain data (instruments, levels, goals)
-    recommend.js    rule-based recommender; getRecommender() is where an AI model could be swapped in
-    planTracker.js  long-term plan progress, worked out from logged sessions
+    templates.js    practice activities as plain data (instruments, levels, goals, plan stages)
+    recommend.js    rule-based recommenders: generatePlan (quick session) and generateDailyPlan (long-term plans)
   components/
-    Practice.jsx    plan builder + timer
-    Metronome.jsx   Web Audio metronome
-    Plans.jsx       long-term plans: schedule form, calendar, milestones
+    ui.jsx          icons, iOS switch, segmented control, side menu, bottom sheet
+    Home.jsx        Practice button
+    Session.jsx     timer ring and segment list
+    QuickSession.jsx  one-off plan builder
+    Plans.jsx       long-term plans: list, form, plan chooser
+    Metronome.jsx   metronome controls
     Repertoire.jsx  repertoire tracker
     Progress.jsx    dashboard
+    Settings.jsx    appearance settings
+  session.js        running-session state (timer)
+  metronome.js      Web Audio metronome engine
   storage.js        localStorage hook and date helpers
   sampleData.js     sample data the app opens with
-  App.jsx           tabs and shared state
+  App.jsx           page shell, menu and shared state
 ```
 
 ## Recommendation architecture: rules vs. AI
 
-The UI only ever calls `generatePlan(profile, { repertoire, sessions })`, which returns
-`{ title, segments, reasons }`. The current version uses rules:
+The UI only ever calls `generatePlan(profile, { repertoire, sessions })` or
+`generateDailyPlan(plan, { repertoire })`, which both return `{ title, segments, reasons }`. The current version uses rules:
 
 - splits time into warm-up / focus / support / review (drops support for sessions of 10 minutes or less)
 - adjusts tempo advice by level

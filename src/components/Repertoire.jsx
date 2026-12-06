@@ -27,7 +27,6 @@ export default function Repertoire({ repertoire, setRepertoire }) {
 
   return (
     <div className="card">
-      <h2>Repertoire</h2>
       <form className="addrow" onSubmit={add}>
         <input placeholder="Piece title" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Piece title" />
         <input placeholder="Composer" value={composer} onChange={(e) => setComposer(e.target.value)} aria-label="Composer" />
