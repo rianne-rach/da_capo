@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Toggle, Segmented } from './ui.jsx'
+import { Icon, Toggle, Segmented } from './ui.jsx'
 
-export const DEFAULT_SETTINGS = { auto: true, dark: false, accent: 'velvet', header: 'color', density: 'comfortable', text: 'standard' }
+export const DEFAULT_SETTINGS = { auto: true, dark: false, accent: 'velvet', header: 'color', density: 'comfortable', text: 'standard', goose: true, seasonal: true }
 
 const ACCENTS = [
   ['velvet', 'Velvet', '#c2335a'],
@@ -46,14 +46,27 @@ export default function Settings({ settings, setSettings, onReset }) {
       <h3 className="group-label">Appearance</h3>
       <div className="group">
         <div className="row">
-          <span>Dark Mode</span>
+          <span className="label"><span className="tile indigo"><Icon name="moon" /></span>Dark Mode</span>
           <Toggle checked={dark} onChange={(v) => setSettings({ ...settings, auto: false, dark: v })} label="Dark mode" />
         </div>
         <div className="row">
-          <span>Match system</span>
+          <span className="label"><span className="tile gray"><Icon name="auto" /></span>Match system</span>
           <Toggle checked={settings.auto} onChange={(v) => setSettings({ ...settings, auto: v, dark })} label="Match system appearance" />
         </div>
       </div>
+
+      <h3 className="group-label">Home screen</h3>
+      <div className="group">
+        <div className="row">
+          <span className="label"><span className="tile orange"><Icon name="goose" /></span>Goose</span>
+          <Toggle checked={settings.goose !== false} onChange={set('goose')} label="Show the goose" />
+        </div>
+        <div className="row">
+          <span className="label"><span className="tile teal"><Icon name="snow" /></span>Seasonal decorations</span>
+          <Toggle checked={settings.seasonal !== false} onChange={set('seasonal')} label="Seasonal decorations" />
+        </div>
+      </div>
+      <p className="group-note">Drag the goose around or tap him to honk. In December it snows; tap the snowdrift to call the plow.</p>
 
       <h3 className="group-label">Color</h3>
       <div className="group">

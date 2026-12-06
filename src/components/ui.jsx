@@ -17,6 +17,10 @@ const PATHS = {
   chevron: <path d="M9 6l6 6-6 6" />,
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
+  auto: <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" className="solid" /></>,
+  goose: <path d="M7 20c-2-3-1-7 3-8l2-.5c1.5-.5 2-2 1.5-3.5L13 6c-.5-1.5.5-3 2-3 1.2 0 2 .8 2.2 1.8L20 5.5l-2.6 1.2.6 3.3c.6 3.5-1 7-4.5 8.5L11 20z" />,
+  snow: <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />,
 }
 
 export function Icon({ name }) {
@@ -85,7 +89,7 @@ export function Drawer({ open, onClose, items, current, onPick }) {
       <nav aria-label="Pages">
         {items.map((it) => (
           <button key={it.id} className={'nav-item' + (current === it.id ? ' on' : '')} aria-current={current === it.id ? 'page' : undefined} onClick={() => onPick(it.id)}>
-            <Icon name={it.icon} />
+            <span className={'tile ' + it.tint}><Icon name={it.icon} /></span>
             {it.label}
             {it.badge && <span className="badge">{it.badge}</span>}
           </button>

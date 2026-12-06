@@ -16,13 +16,13 @@ import { sampleRepertoire, sampleSessions, sampleProfile, sampleWeeklyGoal, samp
 import './App.css'
 
 const PAGES = [
-  { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'quick', label: 'Quick session', icon: 'bolt' },
-  { id: 'plans', label: 'My plans', icon: 'calendar' },
-  { id: 'repertoire', label: 'Repertoire', icon: 'notes' },
-  { id: 'progress', label: 'Progress', icon: 'chart' },
-  { id: 'metronome', label: 'Metronome', icon: 'metronome' },
-  { id: 'settings', label: 'Settings', icon: 'sliders' },
+  { id: 'home', label: 'Home', icon: 'home', tint: 'accent' },
+  { id: 'quick', label: 'Quick session', icon: 'bolt', tint: 'orange' },
+  { id: 'plans', label: 'My plans', icon: 'calendar', tint: 'red' },
+  { id: 'repertoire', label: 'Repertoire', icon: 'notes', tint: 'green' },
+  { id: 'progress', label: 'Progress', icon: 'chart', tint: 'blue' },
+  { id: 'metronome', label: 'Metronome', icon: 'metronome', tint: 'purple' },
+  { id: 'settings', label: 'Settings', icon: 'sliders', tint: 'gray' },
 ]
 
 export default function App() {
@@ -88,7 +88,7 @@ export default function App() {
 
       <main>
         {page !== 'home' && <h1 className="page-title">{current.label}</h1>}
-        {page === 'home' && (session.plan ? <Session session={session} /> : <Home plans={plans} onPractice={practice} />)}
+        {page === 'home' && (session.plan ? <Session session={session} /> : <Home plans={plans} settings={settings} onPractice={practice} />)}
         {page === 'quick' && <QuickSession profile={profile} setProfile={setProfile} repertoire={repertoire} sessions={sessions} onStart={start} />}
         {page === 'plans' && <Plans plans={plans} setPlans={setPlans} repertoire={repertoire} setRepertoire={setRepertoire} sessions={sessions} profile={profile} onStart={startPlan} />}
         {page === 'repertoire' && <Repertoire repertoire={repertoire} setRepertoire={setRepertoire} />}

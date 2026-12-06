@@ -139,7 +139,7 @@ function PlanForm({ initial, profile, repertoire, setRepertoire, onSave, onCance
       <div className="group">
         {repertoire.map((p) => (
           <label key={p.id} className="row check">
-            <span className="piece-name">{p.title}{p.composer && <small>{p.composer}</small>}</span>
+            <span className="piece-name"><span><span className={'dot ' + p.status} />{p.title}</span>{p.composer && <small>{p.composer}</small>}</span>
             <input type="checkbox" checked={f.pieceIds.includes(p.id)} onChange={() => togglePiece(p.id)} />
             <span className="tick"><Icon name="check" /></span>
           </label>

@@ -12,13 +12,13 @@ npm run build    # one self-contained file in dist/index.html
 
 ## Features
 
-- **Home**: one Practice button. With one plan it starts today's session; with several it asks which plan; with none it opens Quick session
+- **Home**: one Practice button, plus a goose who wanders the screen (drag him, tap him to honk; he pecks, honks, and pops out of puddles). In December it snows, the drift builds up until a snowplow clears it (tap the drift to call it), and lights hang along the top. With one plan it starts today's session; with several it asks which plan; with none it opens Quick session
 - **My plans**: tailored long-term plans. Pick instrument, level, minutes per day, pieces from your repertoire and an optional event date. Each day the app generates a timed session (warm-up, piece blocks, support, review), rotating pieces and moving from learning to polishing (4 weeks out) to performance (final week)
 - **Quick session**: the one-off plan builder (instrument, level, goal, time)
 - **Session timer**: counts down each segment and logs the session when you finish; it keeps running while you visit other pages
 - **Metronome**: bottom sheet from the header icon; woodblock tick, ±4 bpm, tap tempo, beats per bar with accented downbeat. Keeps playing while the sheet is closed
 - **Repertoire tracker** and **Progress dashboard** (weekly goal, 7-day chart, streak, time by goal, history)
-- **Settings**: dark mode (or match system), colour themes, header style, spacing, text size
+- **Settings**: dark mode (or match system), colour themes, header style, spacing, text size, goose and seasonal decorations on/off
 - Data is saved in the browser with localStorage
 
 ## Project structure
@@ -31,6 +31,8 @@ src/
   components/
     ui.jsx          icons, iOS switch, segmented control, side menu, bottom sheet
     Home.jsx        Practice button
+    Goose.jsx       the home-screen goose
+    Winter.jsx      December snow, snowplow and lights
     Session.jsx     timer ring and segment list
     QuickSession.jsx  one-off plan builder
     Plans.jsx       long-term plans: list, form, plan chooser

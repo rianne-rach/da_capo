@@ -65,10 +65,10 @@ export function generatePlan(profile, context = {}) {
 
   const fill = (t) => t.replace('{tempo}', lvl.tempo).replace('{piece}', pieceName)
   const segments = [
-    { title: 'Warm-up', minutes: split.warmup, text: inst.warmup },
-    { title: g.label, minutes: split.focus, text: fill(g.focus) },
-    split.support && { title: supportTitle, minutes: split.support, text: fill(supportText) },
-    { title: 'Review', minutes: split.review, text: REVIEW },
+    { kind: 'warmup', title: 'Warm-up', minutes: split.warmup, text: inst.warmup },
+    { kind: 'focus', title: g.label, minutes: split.focus, text: fill(g.focus) },
+    split.support && { kind: 'support', title: supportTitle, minutes: split.support, text: fill(supportText) },
+    { kind: 'review', title: 'Review', minutes: split.review, text: REVIEW },
   ].filter(Boolean)
 
   return {
@@ -127,17 +127,18 @@ export function generateDailyPlan(plan, context = {}) {
   }
   const fill = (t, piece) => t.replace('{tempo}', lvl.tempo).replace('{piece}', piece ? `"${piece.title}"` : 'your piece')
 
-  const segments = [{ title: 'Warm-up', minutes: split.warmup, text: inst.warmup }]
+  const segments = [{ kind: 'warmup', title: 'Warm-up', minutes: split.warmup, text: inst.warmup }]
   if (todays.length) {
     const first = todays.length === 2 ? Math.round(split.focus * 0.6) : split.focus
     todays.forEach((piece, i) => segments.push({
+      kind: 'focus',
       title: piece.title,
       minutes: i === 0 ? first : split.focus - first,
       text: fill(PHASES[phaseOf(piece)].focus, piece),
     }))
     reasons.push(`Picked ${todays.map((p) => p.title).join(' and ')} because ${todays.length > 1 ? 'they have' : 'it has'} gone the longest without practice.`)
   } else {
-    segments.push({ title: 'Technique', minutes: split.focus, text: fill(GOALS.technique.focus) })
+    segments.push({ kind: 'focus', title: 'Technique', minutes: split.focus, text: fill(GOALS.technique.focus) })
     reasons.push('This plan has no pieces yet, so the main block is technique. Add pieces to the plan to work on repertoire.')
   }
 
@@ -145,6 +146,7 @@ export function generateDailyPlan(plan, context = {}) {
     const phase = eventPhase ?? (todays[0] ? phaseOf(todays[0]) : 'learning')
     const light = days != null && days >= 0 && days <= 1
     segments.push({
+      kind: 'support',
       title: light ? 'Keep it light' : `${PHASES[phase].label}: support`,
       minutes: split.support,
       text: light ? 'No drilling today. Play slowly and calmly so you go in fresh.' : fill(PHASES[phase].support, todays[0]),
@@ -153,7 +155,7 @@ export function generateDailyPlan(plan, context = {}) {
   } else {
     reasons.push('Short session, so the support block was dropped to protect piece time.')
   }
-  segments.push({ title: 'Review', minutes: split.review, text: REVIEW })
+  segments.push({ kind: 'review', title: 'Review', minutes: split.review, text: REVIEW })
   reasons.push(`Tempo advice set for the ${lvl.label.toLowerCase()} level.`)
 
   return {

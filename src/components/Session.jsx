@@ -19,7 +19,7 @@ export default function Session({ session }) {
       <section className="card session-hero">
         <p className="eyebrow">{plan.planName ?? 'Quick session'}</p>
         <h2>{plan.title}</h2>
-        <div className="ring" style={{ '--p': progress }}>
+        <div className={'ring ' + (seg.kind ?? 'focus')} style={{ '--p': progress }}>
           <span>{fmt(Math.max(0, left))}</span>
           <small>{seg.title}</small>
         </div>
@@ -40,7 +40,7 @@ export default function Session({ session }) {
       <section className="card">
         <ol className="segments">
           {plan.segments.map((s, i) => (
-            <li key={i} className={i === idx ? 'now' : i < idx ? 'past' : ''}>
+            <li key={i} className={[s.kind ?? 'focus', i === idx ? 'now' : i < idx ? 'past' : ''].join(' ')}>
               <span className="min">{s.minutes}<small>min</small></span>
               <div><strong>{s.title}</strong><p>{s.text}</p></div>
             </li>

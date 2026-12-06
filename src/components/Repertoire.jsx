@@ -36,6 +36,7 @@ export default function Repertoire({ repertoire, setRepertoire }) {
       <div className="chips" role="group" aria-label="Filter by status">
         {['all', ...Object.keys(STATUS)].map((k) => (
           <button key={k} className={filter === k ? 'chip on' : 'chip'} onClick={() => setFilter(k)}>
+            {k !== 'all' && <span className={'dot ' + k} />}
             {k === 'all' ? `All (${repertoire.length})` : `${STATUS[k]} (${repertoire.filter((p) => p.status === k).length})`}
           </button>
         ))}
