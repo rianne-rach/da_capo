@@ -3,8 +3,8 @@ import { scene } from '../scene.js'
 import { splat, tinkle } from '../sfx.js'
 
 // December on the home screen, drawn on one canvas above the page:
-// - snow falls, settles on the Practice button (spilling off when it's full)
-//   and drifts up along the bottom
+// - snow falls, settles on the Practice button (spilling off when it's full;
+//   sweep the pointer across it to brush it off) and drifts up along the bottom
 // - drag the snowplow to push the drift around (it also drives by itself
 //   when the drift gets deep)
 // - press and drag on the drift to roll a snowball; it grows as it rolls.
@@ -41,6 +41,8 @@ export default function Winter() {
     let gesture = null
     let samples = []
     let lastBtnRead = 0
+    let lastPointer = null
+    let brushedPress = false
 
     // ---------- setup ----------
     function resize() {
@@ -72,10 +74,17 @@ export default function Winter() {
     function readButton() {
       const el = document.querySelector('.practice-btn')
       if (!el) { btn = null; return }
+      // offsetWidth ignores the hover/press scale, so the cap isn't reset by hovering.
       const r = el.getBoundingClientRect()
-      const R = r.width / 2
-      if (!btn || Math.abs(btn.R - R) > 1) cap = new Float32Array(Math.ceil((2 * R) / CAP_COL) + 1)
-      btn = { cx: r.left + R, cy: r.top + r.height / 2, R }
+      const R = el.offsetWidth / 2
+      const n = Math.ceil((2 * R) / CAP_COL) + 1
+      if (!cap) cap = new Float32Array(n)
+      else if (cap.length !== n) {
+        const old = cap
+        cap = new Float32Array(n)
+        cap.forEach((_, i) => { cap[i] = old[Math.round((i / (n - 1)) * (old.length - 1))] })
+      }
+      btn = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R }
     }
 
     // ---------- the drift ----------
@@ -249,6 +258,22 @@ export default function Winter() {
       b.regrow = t + 25
       fallingBulbs.push({ x: b.cx, y: b.cy, vx: vx * 0.25 + rand(-40, 40), vy: rand(-60, 20), rot: 0, vr: rand(-12, 12), color: b.color, size: b.size })
     }
+    // Distance from point (px, py) to the segment a→b.
+    function segDist(px, py, ax, ay, bx, by) {
+      const dx = bx - ax
+      const dy = by - ay
+      const k = dx || dy ? clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1) : 0
+      return Math.hypot(px - (ax + k * dx), py - (ay + k * dy))
+    }
+    // Knock down every bulb within reach of the path; returns how many fell.
+    function hitBulbs(ax, ay, bx, by, reach, vx, t) {
+      if (Math.min(ay, by) > top + 70) return 0
+      let n = 0
+      for (const bl of bulbs) {
+        if (bl.alive && segDist(bl.cx, bl.cy, ax, ay, bx, by) < reach) { breakBulb(bl, vx, t); n++ }
+      }
+      return n
+    }
     function shatterGlass(x, y, color) {
       tinkle()
       for (let i = 0; i < 12; i++) {
@@ -287,15 +312,18 @@ export default function Winter() {
         return
       }
       if (b.state !== 'fly') return
+      const ox = b.x
+      const oy = b.y
       b.vy += G * dt
       b.x += b.vx * dt
       b.y += b.vy * dt
       b.spin += (b.vx * dt) / b.r
       const speed = Math.hypot(b.vx, b.vy)
+      // Check the whole path this frame: a fast ball moves ~70px between frames
+      // and would otherwise fly straight through a bulb.
+      const hit = hitBulbs(ox, oy, b.x, b.y, b.r + 12, b.vx, t)
+      if (hit) return shatter(b)
       if (b.x < b.r || b.x > w - b.r || b.y < top - 40) return shatter(b)
-      for (const bl of bulbs) {
-        if (bl.alive && Math.hypot(bl.cx - b.x, bl.cy - b.y) < b.r + 14) { breakBulb(bl, b.vx, t); return shatter(b) }
-      }
       if (scene.goose?.hitTest(b.x, b.y, b.r)) { scene.goose.hit(b.vx); return shatter(b) }
       if (btn && Math.hypot(b.x - btn.cx, b.y - btn.cy) < btn.R + b.r) {
         const i = onButtonTop(b.x, Math.min(b.y, btn.cy - 1))
@@ -469,6 +497,7 @@ export default function Winter() {
       const x = e.clientX
       const y = e.clientY
       samples = [{ x, y, t: performance.now() }]
+      brushedPress = false
       if (x > plow.x && x < plow.x + PW && y > h - 80 && !e.target.closest?.('.layer')) {
         gesture = { kind: 'plow' }
         plow.dragging = true
@@ -488,7 +517,43 @@ export default function Winter() {
       e.preventDefault()
       e.stopPropagation()
     }
+    // Sweeping the pointer across the button's snow knocks it off; it tumbles
+    // down into the drift, ready to plow or roll up.
+    function brush(e) {
+      const now = performance.now()
+      const x = e.clientX
+      const y = e.clientY
+      const prev = lastPointer
+      lastPointer = { x, y, t: now }
+      if (!btn || !prev || gesture || now - prev.t > 120) return
+      const vx = ((x - prev.x) / Math.max(8, now - prev.t)) * 1000
+      const vy = ((y - prev.y) / Math.max(8, now - prev.t)) * 1000
+      let moved = 0
+      for (let i = 0; i < cap.length; i++) {
+        if (cap[i] < 0.6) continue
+        const cx = capX(i)
+        const surface = capSurface(i)
+        if (segDist(cx, surface - cap[i] / 2, prev.x, prev.y, x, y) > 12 + cap[i] / 2) continue
+        const area = cap[i] * CAP_COL
+        cap[i] = 0
+        moved += area
+        const side = cx < btn.cx ? -1 : 1
+        clumps.push({
+          x: cx, y: surface - area / CAP_COL / 2 - 4,
+          vx: clamp(vx * 0.5, -500, 500) + side * rand(40, 110), vy: clamp(vy * 0.3, -160, 60) - rand(40, 140),
+          r: rand(2, 3.6), area, loose: true,
+        })
+      }
+      if (moved && e.buttons & 1) brushedPress = true
+    }
+    // A press that brushed snow shouldn't also start a practice session.
+    function onClick(e) {
+      if (brushedPress && e.target.closest?.('.practice-btn')) { e.preventDefault(); e.stopPropagation() }
+      brushedPress = false
+    }
+
     function onMove(e) {
+      brush(e)
       if (!gesture) return
       const x = e.clientX
       const y = e.clientY
@@ -553,6 +618,7 @@ export default function Winter() {
     window.addEventListener('pointermove', onMove, { capture: true, passive: false })
     window.addEventListener('pointerup', onUp, { capture: true })
     window.addEventListener('pointercancel', onUp, { capture: true })
+    window.addEventListener('click', onClick, { capture: true })
 
     let raf
     let last = performance.now()
@@ -631,11 +697,14 @@ export default function Winter() {
       // Loose clumps fall, then join the cap or the drift.
       ctx.fillStyle = snow
       clumps = clumps.filter((k) => {
+        const kx = k.x
+        const ky = k.y
         k.vy += G * dt
         k.x += k.vx * dt
         k.y += k.vy * dt
         if (k.x < -10 || k.x > w + 10) return false
-        const onBtn = k.vy > 0 ? onButtonTop(k.x, k.y) : false
+        if (hitBulbs(kx, ky, k.x, k.y, k.r + 10, k.vx, t)) { addPile(k.x, k.area, 2); return false }
+        const onBtn = k.vy > 0 && !k.loose ? onButtonTop(k.x, k.y) : false
         if (onBtn !== false) { addCap(onBtn, k.area); return false }
         if (k.y >= ground(k.x)) { addPile(k.x, k.area, 2); return false }
         ctx.beginPath()
@@ -698,6 +767,7 @@ export default function Winter() {
       window.removeEventListener('pointermove', onMove, { capture: true })
       window.removeEventListener('pointerup', onUp, { capture: true })
       window.removeEventListener('pointercancel', onUp, { capture: true })
+      window.removeEventListener('click', onClick, { capture: true })
     }
   }, [])
 
