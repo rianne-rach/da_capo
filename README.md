@@ -14,6 +14,8 @@ npm run build    # one self-contained file in dist/index.html
 
 - **Practice plan builder**: choose instrument, level, goal and time to get a step-by-step plan
 - **Session timer**: counts down each segment and logs the session when you finish
+- **Metronome**: tempo slider with ±4 bpm steps, tap tempo, beats per bar with an accented downbeat
+- **Long-term plans**: build a multi-week plan with a weekly schedule (days, minutes, focus) and milestones. Logged sessions count toward it automatically; each plan shows a calendar of kept and missed days, completion rate, streak, and accountability notes (missed sessions, falling behind, overdue milestones). The Practice tab shows what today's plan calls for.
 - **Repertoire tracker**: pieces with status (learning / polishing / performance-ready) and when you last practiced them
 - **Progress dashboard**: weekly goal meter, 7-day chart, streak, time by goal, session history
 - Data is saved in the browser with localStorage
@@ -25,8 +27,11 @@ src/
   engine/
     templates.js    practice activities as plain data (instruments, levels, goals)
     recommend.js    rule-based recommender; getRecommender() is where an AI model could be swapped in
+    planTracker.js  long-term plan progress, worked out from logged sessions
   components/
     Practice.jsx    plan builder + timer
+    Metronome.jsx   Web Audio metronome
+    Plans.jsx       long-term plans: schedule form, calendar, milestones
     Repertoire.jsx  repertoire tracker
     Progress.jsx    dashboard
   storage.js        localStorage hook and date helpers

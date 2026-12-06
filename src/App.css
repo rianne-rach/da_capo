@@ -21,6 +21,7 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; overflow-x: clip }
 h1, h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; line-height: 1.1; margin: 0 0 14px }
 h2 { font-size: 26px }
+h3 { font-size: 17px; font-weight: 600; margin: 0 0 10px }
 button, input, select { font: inherit; color: inherit }
 button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer }
 button:disabled { opacity: .45; cursor: default }
@@ -35,8 +36,8 @@ input, select { min-height: 44px; font-size: 16px; padding: 0 12px; border-radiu
 .brand { display: flex; align-items: center; gap: 10px; padding-bottom: 14px }
 .brand svg { width: 34px; height: 34px; fill: currentColor }
 .brand h1 { font-size: 34px; margin: 0 }
-nav { display: flex; gap: 4px }
-.tab { background: transparent; border: 0; color: inherit; opacity: .8; border-radius: 10px 10px 0 0; padding: 0 20px }
+nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none }
+.tab { flex: none; background: transparent; border: 0; color: inherit; opacity: .8; border-radius: 10px 10px 0 0; padding: 0 20px }
 .tab.on { background: var(--bg); color: var(--ink); opacity: 1; font-weight: 600 }
 
 main { max-width: 1180px; margin: 0 auto; padding: clamp(18px, 3vw, 36px) max(4vw, 14px) }
@@ -107,13 +108,99 @@ input[type='range'] { accent-color: var(--velvet); padding: 0; border: 0; backgr
 .hbars b, .history b { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
 .history li { display: grid; grid-template-columns: 5em minmax(0, 1fr) auto auto; gap: 12px; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; font-size: 15px }
 
+.side { display: grid; gap: 20px }
+.plan-today { grid-column: 1 / -1; display: grid; gap: 10px; padding-block: 14px; border-left: 4px solid var(--brass) }
+.today-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px }
+.today-row p { margin: 0 }
+.plan-today .ok { color: var(--teal); font-weight: 600 }
+
+.metronome { display: grid; gap: 14px }
+.metronome h2 { margin: 0 }
+.beats { display: flex; justify-content: center; gap: 10px; min-height: 22px; flex-wrap: wrap }
+.beats span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); transition: background .06s, transform .06s }
+.beats span.accent { border-color: var(--brass) }
+.beats span.on { background: var(--teal); border-color: var(--teal); transform: scale(1.2) }
+.beats span.accent.on { background: var(--brass); border-color: var(--brass) }
+.bpm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; text-align: center; gap: 10px }
+.bpm button { font-weight: 600; font-variant-numeric: tabular-nums }
+.bpm output { display: block; font: 48px/1 'DM Serif Display', serif; color: var(--velvet); font-variant-numeric: tabular-nums }
+.bpm small { color: var(--muted); font-size: 13px }
+.metro-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; justify-content: space-between }
+.metro-row label { display: grid; gap: 6px; font-size: 14px; color: var(--muted) }
+
+.plans { display: grid; gap: 20px }
+.plans-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px 24px }
+.plans-head > div { flex: 1 1 320px }
+.plans-head p { margin: 0; color: var(--muted); max-width: 62ch }
+.plan-form { display: grid; gap: 14px }
+.plan-form h2, .plan-form h3 { margin: 0 }
+.plan-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px }
+.plan-fields label { display: grid; gap: 6px; font-size: 14px; color: var(--muted) }
+.week-sched { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px }
+.week-sched li { display: grid; grid-template-columns: 6em 7.5em minmax(0, 1fr); gap: 10px; align-items: center; min-height: 48px }
+.week-sched .dayname { display: flex; gap: 10px; align-items: center; font-weight: 600 }
+.week-sched input[type='checkbox'], .milestones input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; accent-color: var(--velvet) }
+.week-sched .mins { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 14px }
+.week-sched .mins input { width: 70px }
+.week-sched li.off .dayname { color: var(--muted); font-weight: 400 }
+.week-sched .rest { grid-column: span 2; color: var(--muted); font-size: 14px }
+.sched-total { margin: 0; color: var(--muted); font-size: 14px }
+.form-error { margin: 0; color: var(--velvet); font-weight: 600 }
+.plan-actions { display: flex; flex-wrap: wrap; gap: 10px }
+
+.plan-card { display: grid; gap: 18px }
+.plan-card h2 { margin: 0 0 4px }
+.plan-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 10px }
+.dates { margin: 0; color: var(--muted); font-size: 14px }
+.standing { border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); white-space: nowrap }
+.standing.on-track { background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal); border-color: transparent }
+.standing.slipping { background: color-mix(in srgb, var(--brass) 18%, transparent); color: var(--brass); border-color: transparent }
+.standing.behind { background: color-mix(in srgb, var(--velvet) 14%, transparent); color: var(--velvet); border-color: transparent }
+.plan-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.plan-stats div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px }
+.plan-stats b { display: block; font: 30px/1.1 'DM Serif Display', serif; font-weight: 400; color: var(--velvet); font-variant-numeric: tabular-nums }
+.plan-stats small { color: var(--muted); font-size: 13px }
+.nudges { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px }
+.nudges li { padding: 8px 12px; border-radius: 10px; border-left: 4px solid var(--line); background: color-mix(in srgb, var(--ink) 4%, transparent); font-size: 15px }
+.nudges li.warn { border-left-color: var(--brass) }
+.nudges li.good { border-left-color: var(--teal) }
+
+.cal-wrap { display: grid; gap: 10px }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 40px)); gap: 5px }
+.cal-head { text-align: center; font-size: 12px; color: var(--muted); font-weight: 600 }
+.day { aspect-ratio: 1; border-radius: 8px; display: grid; place-content: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); border: 1.5px solid transparent }
+.day.out { visibility: hidden }
+.day.rest { color: color-mix(in srgb, var(--muted) 55%, transparent) }
+.day.upcoming { border-color: var(--line) }
+.day.done { background: var(--velvet); color: var(--velvet-ink); font-weight: 600 }
+.day.partial { background: color-mix(in srgb, var(--brass) 35%, transparent); color: var(--ink) }
+.day.missed { border: 1.5px dashed var(--velvet); color: var(--velvet) }
+.day.bonus { background: color-mix(in srgb, var(--teal) 28%, transparent); color: var(--ink) }
+.day.today { border: 2px solid var(--teal); color: var(--ink); font-weight: 700 }
+.legend { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted) }
+.legend li { display: flex; align-items: center; gap: 6px }
+.legend .day { width: 16px; height: 16px; border-radius: 4px }
+
+.milestones ul { list-style: none; padding: 0; margin: 0 0 12px }
+.milestones li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line) }
+.milestones label { display: flex; gap: 10px; align-items: center; min-height: 40px }
+.milestones small { color: var(--muted); white-space: nowrap }
+.milestones li.done span { text-decoration: line-through; color: var(--muted) }
+.milestones li.overdue small { color: var(--velvet); font-weight: 600 }
+.milestones .addrow { margin: 0 }
+
 footer { max-width: 1180px; margin: 0 auto; padding: 0 max(4vw, 14px) 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; color: var(--muted); font-size: 13px }
 
 @media (max-width: 760px) {
   .practice { grid-template-columns: minmax(0, 1fr) }
+  .side { display: contents }
+  .metronome { order: 1 }
   .addrow { grid-template-columns: minmax(0, 1fr) }
   .pieces li { grid-template-columns: minmax(0, 1fr) auto }
   .pieces .piece-info { grid-column: 1 / -1 }
+  .plan-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+  .plan-fields label:first-child { grid-column: 1 / -1 }
+  .plan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 520px) {
   .stats { gap: 10px }
@@ -121,4 +208,9 @@ footer { max-width: 1180px; margin: 0 auto; padding: 0 max(4vw, 14px) 28px; disp
   .hbars li { grid-template-columns: 7em minmax(0, 1fr) 4em }
   .ring { width: 140px; height: 140px }
   .tab { padding: 0 12px }
+  .week-sched li { grid-template-columns: 5em minmax(0, 1fr); row-gap: 4px; padding-bottom: 6px }
+  .week-sched li select { grid-column: 2 }
+  .week-sched .rest { grid-column: 2 }
+  .milestones li { grid-template-columns: minmax(0, 1fr) auto }
+  .milestones li small { grid-column: 1; grid-row: 2; padding-left: 30px }
 }

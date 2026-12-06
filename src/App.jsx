@@ -2,13 +2,15 @@ import { useState } from 'react'
 import Practice from './components/Practice.jsx'
 import Repertoire from './components/Repertoire.jsx'
 import Progress from './components/Progress.jsx'
+import Plans from './components/Plans.jsx'
 import { useStored, uid } from './storage.js'
-import { sampleRepertoire, sampleSessions, sampleProfile, sampleWeeklyGoal } from './sampleData.js'
+import { sampleRepertoire, sampleSessions, sampleProfile, sampleWeeklyGoal, samplePlans } from './sampleData.js'
 import './App.css'
 
 const TABS = [
   { id: 'practice', label: 'Practice' },
   { id: 'repertoire', label: 'Repertoire' },
+  { id: 'plans', label: 'Plans' },
   { id: 'progress', label: 'Progress' },
 ]
 
@@ -18,6 +20,7 @@ export default function App() {
   const [repertoire, setRepertoire] = useStored('repertoire', sampleRepertoire)
   const [sessions, setSessions] = useStored('sessions', sampleSessions)
   const [weeklyGoal, setWeeklyGoal] = useStored('weeklyGoal', sampleWeeklyGoal)
+  const [plans, setPlans] = useStored('plans', samplePlans)
 
   function logSession({ minutes, goal, instrument, pieceId }) {
     const date = Date.now()
@@ -29,6 +32,7 @@ export default function App() {
     setRepertoire(sample ? sampleRepertoire : [])
     setSessions(sample ? sampleSessions : [])
     setWeeklyGoal(sampleWeeklyGoal)
+    setPlans(sample ? samplePlans : [])
   }
 
   return (
@@ -46,8 +50,9 @@ export default function App() {
       </header>
 
       <main>
-        {tab === 'practice' && <Practice profile={profile} setProfile={setProfile} repertoire={repertoire} sessions={sessions} onLog={logSession} />}
+        {tab === 'practice' && <Practice profile={profile} setProfile={setProfile} repertoire={repertoire} sessions={sessions} plans={plans} onLog={logSession} />}
         {tab === 'repertoire' && <Repertoire repertoire={repertoire} setRepertoire={setRepertoire} />}
+        {tab === 'plans' && <Plans plans={plans} setPlans={setPlans} sessions={sessions} />}
         {tab === 'progress' && <Progress sessions={sessions} weeklyGoal={weeklyGoal} setWeeklyGoal={setWeeklyGoal} onDelete={(id) => setSessions(sessions.filter((s) => s.id !== id))} />}
       </main>
 
