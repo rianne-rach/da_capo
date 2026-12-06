@@ -6,7 +6,8 @@ import { isWinter } from './Winter.jsx'
 export const DEFAULT_SETTINGS = { auto: true, dark: false, accent: 'velvet', header: 'color', density: 'comfortable', text: 'standard', seasonal: true, gooseSounds: true }
 
 const ACCENTS = [
-  ['velvet', 'Velvet', '#c2335a'],
+  ['velvet', 'Pink', '#e0577a'],
+  ['burgundy', 'Burgundy', '#8c1c3a'],
   ['ocean', 'Ocean', '#1a73d9'],
   ['forest', 'Forest', '#2f8f4e'],
   ['lavender', 'Lavender', '#8a5cd6'],

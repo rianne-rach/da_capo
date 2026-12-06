@@ -5,8 +5,8 @@ import { plowEngine, splat, tinkle } from '../sfx.js'
 // December on the home screen, drawn on one canvas above the page:
 // - snow falls, settles on the Practice button (spilling off when it's full;
 //   sweep the pointer across it to brush it off) and drifts up along the bottom
-// - drag the snowplow to push the drift around (it also drives by itself
-//   when the drift gets deep)
+// - drag the snowplow to push the drift around; drag it the other way to back
+//   it up, tap it to turn it round (it also drives itself when the drift is deep)
 // - press and drag on the drift to roll a snowball; it grows as it rolls.
 //   Fling it to throw: it shatters on impact, knocks bulbs off the lights,
 //   and the goose does not appreciate it. Set one on top of another to stack
@@ -37,7 +37,7 @@ export default function Winter() {
     const capBucket = [0, 0]
     let flakes = [], clumps = [], shards = [], fallingBulbs = [], balls = [], bulbs = [], anchors = []
     let snow = '#fff', edge = '#ccc'
-    const plow = { x: -PW * 0.45, dir: 1, load: 0, dragging: false, auto: false, grab: 0 }
+    const plow = { x: -PW * 0.45, dir: 1, load: 0, dragging: false, auto: false, grab: 0, reversing: false }
     let gesture = null
     let samples = []
     let lastBtnRead = 0
@@ -88,7 +88,8 @@ export default function Winter() {
         cap = new Float32Array(n)
         cap.forEach((_, i) => { cap[i] = old[Math.round((i / (n - 1)) * (old.length - 1))] })
       }
-      btn = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R }
+      // Geometry follows what's on screen (including the hover lift and scale).
+      btn = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: r.width / 2 }
     }
 
     // ---------- the drift ----------
@@ -437,9 +438,12 @@ export default function Winter() {
     function movePlow(nx) {
       const dx = nx - plow.x
       if (Math.abs(dx) < 0.3) return
-      const dir = dx > 0 ? 1 : -1
-      if (dir !== plow.dir) { dumpLoad(); plow.dir = dir; engine?.beep() }
+      // Moving against the blade backs up: no pushing, and the backup beeper.
+      const back = (dx > 0 ? 1 : -1) !== plow.dir
+      if (back && !plow.reversing) dumpLoad()
+      plow.reversing = back
       plow.x = clamp(nx, -PW * 0.8, w - PW * 0.2)
+      if (back) return
       // Everything under the plow gets pushed along in front of the blade.
       for (let i = 0; i < pile.length; i++) {
         const x = i * COL
@@ -589,7 +593,14 @@ export default function Winter() {
       if (!gesture) return
       const g = gesture
       gesture = null
-      if (g.kind === 'plow') { plow.dragging = false; dumpLoad(); return }
+      if (g.kind === 'plow') {
+        plow.dragging = false
+        plow.reversing = false
+        dumpLoad()
+        // A tap (no real drag) turns the plow round.
+        if (samples.length < 3 || Math.abs(samples[samples.length - 1].x - samples[0].x) < 6) plow.dir *= -1
+        return
+      }
       if (g.kind === 'pending') {
         // Tap: toss a handful of snow in the air.
         const got = takePile(g.x, 260)
@@ -656,6 +667,7 @@ export default function Winter() {
       if (!plow.dragging) {
         if (!plow.auto && pile.some((v) => v > max)) {
           plow.auto = true
+          plow.reversing = false
           plow.dir = plow.x + PW / 2 < w / 2 ? 1 : -1
         }
         if (plow.auto) {
@@ -675,6 +687,7 @@ export default function Winter() {
       } else plowIdle += dt
       if (engine) {
         engine.set(plowSpeed, plow.load)
+        engine.reversing(plow.reversing && plow.dragging && plowSpeed > 8)
         if (plowIdle > 0.6) { engine.stop(); engine = null }
       }
 
@@ -691,20 +704,28 @@ export default function Winter() {
       ctx.lineWidth = 1.2
       ctx.stroke()
 
+      // Snow on the button: only where there is some, so a bare button shows no line.
       if (btn) {
-        ctx.beginPath()
-        for (let i = 0; i < cap.length; i++) {
-          const y = capSurface(i) - cap[i]
-          if (i === 0) ctx.moveTo(capX(i), y)
-          else ctx.lineTo(capX(i), y)
+        let i = 0
+        while (i < cap.length) {
+          if (cap[i] < 0.4) { i++; continue }
+          let j = i
+          while (j + 1 < cap.length && cap[j + 1] >= 0.4) j++
+          ctx.beginPath()
+          ctx.moveTo(capX(i), capSurface(i))
+          for (let k = i; k <= j; k++) ctx.lineTo(capX(k), capSurface(k) - cap[k])
+          ctx.lineTo(capX(j), capSurface(j))
+          for (let k = j; k >= i; k--) ctx.lineTo(capX(k), capSurface(k) + 1)
+          ctx.closePath()
+          ctx.fillStyle = snow
+          ctx.fill()
+          ctx.beginPath()
+          for (let k = i; k <= j; k++) (k === i ? ctx.moveTo : ctx.lineTo).call(ctx, capX(k), capSurface(k) - cap[k])
+          ctx.strokeStyle = edge
+          ctx.lineWidth = 1
+          ctx.stroke()
+          i = j + 1
         }
-        for (let i = cap.length - 1; i >= 0; i--) ctx.lineTo(capX(i), capSurface(i) + 0.5)
-        ctx.closePath()
-        ctx.fillStyle = snow
-        ctx.fill()
-        ctx.strokeStyle = edge
-        ctx.lineWidth = 1
-        ctx.stroke()
       }
 
       for (const b of balls) updateBall(b, dt, t)

@@ -23,13 +23,13 @@ const ready = () => ctx && ctx.state === 'running'
 // exactly.
 const VOICES = {
   honk: {
-    dur: 0.3, drive: 1.9, wobble: 0.07, noise: 0.03,
+    dur: 0.22, drive: 1.15, wobble: 0.06, noise: 0.02,
     f0: (u) => (u < 0.16 ? 290 + 40 * (u / 0.16) : u < 0.22 ? 330 + 200 * ((u - 0.16) / 0.06) : 530 + 30 * Math.sin(Math.min(1, (u - 0.22) / 0.4) * Math.PI) - 90 * Math.max(0, u - 0.7) / 0.3),
     amp: (u) => (u > 0.15 && u < 0.22 ? 0.6 : 1),
   },
-  squawk: { dur: 0.19, drive: 2.6, wobble: 0.18, noise: 0.1, f0: (u) => 620 + 260 * Math.sin(Math.min(1, u * 1.5) * Math.PI) - 80 * u, amp: () => 1 },
-  question: { dur: 0.25, drive: 1.3, wobble: 0.05, noise: 0.02, f0: (u) => (u < 0.55 ? 400 - 50 * (u / 0.55) : 350 + 260 * ((u - 0.55) / 0.45)), amp: () => 1 },
-  huff: { dur: 0.15, drive: 1.6, wobble: 0.2, noise: 0.35, f0: (u) => 260 - 70 * u, amp: () => 1 },
+  squawk: { dur: 0.13, drive: 1.35, wobble: 0.1, noise: 0.04, f0: (u) => 620 + 260 * Math.sin(Math.min(1, u * 1.5) * Math.PI) - 80 * u, amp: () => 1 },
+  question: { dur: 0.2, drive: 1, wobble: 0.04, noise: 0.01, f0: (u) => (u < 0.55 ? 400 - 50 * (u / 0.55) : 350 + 260 * ((u - 0.55) / 0.45)), amp: () => 1 },
+  huff: { dur: 0.12, drive: 1, wobble: 0.15, noise: 0.25, f0: (u) => 260 - 70 * u, amp: () => 1 },
 }
 const FORMANTS = [[560, 130, 1], [1180, 150, 0.85], [2650, 260, 0.35]]
 const cache = {}
@@ -68,7 +68,7 @@ function voiceBuffer(kind) {
   return (cache[kind] = buf)
 }
 
-export function gooseSound(kind, { volume = 0.32, times = 1 } = {}) {
+export function gooseSound(kind, { volume = 0.1, times = 1 } = {}) {
   if (!ready()) return
   try {
     const buf = voiceBuffer(kind)
@@ -77,9 +77,13 @@ export function gooseSound(kind, { volume = 0.32, times = 1 } = {}) {
       const src = ctx.createBufferSource()
       src.buffer = buf
       src.playbackRate.value = rate * (i ? 0.96 : 1)
+      // Rounded off so it stays soft rather than buzzy.
+      const lp = ctx.createBiquadFilter()
+      lp.type = 'lowpass'
+      lp.frequency.value = 2300
       const g = ctx.createGain()
       g.gain.value = volume
-      src.connect(g).connect(ctx.destination)
+      src.connect(lp).connect(g).connect(ctx.destination)
       src.start(ctx.currentTime + i * (buf.duration / rate + 0.07))
     }
   } catch { /* ignore */ }
@@ -87,7 +91,7 @@ export function gooseSound(kind, { volume = 0.32, times = 1 } = {}) {
 
 // Glass breaking: a few soft pings plus a crackle, kept quiet and rounded
 // off so it isn't harsh.
-const GLASS_VOLUME = 0.3
+const GLASS_VOLUME = 0.18
 export function tinkle() {
   if (!ready()) return
   const t0 = ctx.currentTime
@@ -111,7 +115,7 @@ export function tinkle() {
 }
 
 // Snowplow: a diesel rumble that revs with speed and chugs, a scrape that
-// grows with the snow being pushed, and a beep-beep when it changes direction.
+// grows with the snow being pushed, and a soft backup beeper while reversing.
 export function plowEngine() {
   if (!ready()) return null
   const now = () => ctx.currentTime
@@ -158,39 +162,48 @@ export function plowEngine() {
   noise.connect(bp).connect(scrape).connect(ctx.destination)
   ;[low, mid, lfo, noise].forEach((n) => n.start())
   // Starting up: a quick rev.
-  out.gain.setTargetAtTime(0.16, now(), 0.05)
+  out.gain.setTargetAtTime(0.07, now(), 0.05)
   low.frequency.setValueAtTime(40, now())
   low.frequency.linearRampToValueAtTime(62, now() + 0.25)
   low.frequency.linearRampToValueAtTime(42, now() + 0.6)
 
+  let backing = false
+  let beepTimer = 0
   return {
     set(speed, load) {
       const v = Math.min(1, speed / 320)
       const t = now()
-      out.gain.setTargetAtTime(0.1 + v * 0.1, t, 0.12)
+      out.gain.setTargetAtTime(0.05 + v * 0.05, t, 0.12)
       low.frequency.setTargetAtTime(42 + v * 34, t, 0.15)
       mid.frequency.setTargetAtTime(84 + v * 68, t, 0.15)
       lfo.frequency.setTargetAtTime(9 + v * 12, t, 0.2)
       lp.frequency.setTargetAtTime(240 + v * 420, t, 0.15)
-      scrape.gain.setTargetAtTime(Math.min(1, load / 500) * Math.min(1, speed / 90) * 0.07, t, 0.08)
+      scrape.gain.setTargetAtTime(Math.min(1, load / 500) * Math.min(1, speed / 90) * 0.035, t, 0.08)
     },
-    beep() {
-      for (let i = 0; i < 2; i++) {
-        const t = now() + i * 0.26
+    // Classic backup alarm: a steady beep... beep... while reversing.
+    reversing(on) {
+      if (on === backing) return
+      backing = on
+      clearInterval(beepTimer)
+      if (!on) return
+      const beep = () => {
+        const t = now()
         const o = ctx.createOscillator()
-        o.type = 'square'
-        o.frequency.value = 1100
+        o.frequency.value = 1040
         const g = ctx.createGain()
         g.gain.setValueAtTime(0.0001, t)
-        g.gain.linearRampToValueAtTime(0.035, t + 0.01)
-        g.gain.setValueAtTime(0.035, t + 0.13)
-        g.gain.linearRampToValueAtTime(0.0001, t + 0.15)
+        g.gain.linearRampToValueAtTime(0.016, t + 0.02)
+        g.gain.setValueAtTime(0.016, t + 0.4)
+        g.gain.linearRampToValueAtTime(0.0001, t + 0.44)
         o.connect(g).connect(ctx.destination)
         o.start(t)
-        o.stop(t + 0.16)
+        o.stop(t + 0.46)
       }
+      beep()
+      beepTimer = setInterval(beep, 900)
     },
     stop() {
+      clearInterval(beepTimer)
       const t = now()
       out.gain.setTargetAtTime(0, t, 0.15)
       scrape.gain.setTargetAtTime(0, t, 0.08)
@@ -201,7 +214,7 @@ export function plowEngine() {
 }
 
 // Soft crunch of a snowball breaking.
-export const splat = () => ready() && noiseBurst(0.16, 900, 0.22)
+export const splat = () => ready() && noiseBurst(0.14, 700, 0.07)
 
 function noiseBurst(dur, freq, vol) {
   const sr = ctx.sampleRate
