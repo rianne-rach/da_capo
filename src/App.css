@@ -118,7 +118,9 @@ main { max-width: 760px; margin: 0 auto; padding: 22px max(4vw, 16px) 56px }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px 10px; font: 1.5rem/1 var(--serif); color: var(--accent) }
 .drawer nav { display: grid; gap: 2px }
 .nav-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 50px; padding: 0 14px; border-radius: 14px; background: transparent; text-align: left; font-weight: 500 }
-/* iOS-style coloured icon tiles (menu and settings) */
+/* Side-menu icons: one accent colour */
+.nav-item .icon { color: var(--accent) }
+/* iOS-style coloured icon tiles (settings) */
 .tile { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 8px; color: #fff; background: var(--tile, #8e8e93) }
 .tile .icon { width: 18px; height: 18px; stroke-width: 2.2 }
 .tile.accent { --tile: var(--accent); color: var(--accent-ink) }
@@ -324,68 +326,60 @@ select.status { min-height: 36px; padding: 0 12px; border-radius: 999px; font-si
   .row:has(.segmented) { flex-wrap: wrap; padding-block: 10px }
 }
 
-/* The goose */
-.goose { position: fixed; left: 0; top: 0; z-index: 0; width: 96px; height: 96px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none }
+/* The goose (soft blue, hand-drawn outline; see components/Goose.jsx) */
+.goose { position: fixed; left: 0; top: 0; z-index: 0; width: 110px; height: 110px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  --g-line: #2f5592; --g-body: #8ab8ee; --g-belly: #b7d4f6; --g-wing: #74a4dd; --g-beak: #ff9b3d; --g-beak-line: #c4620f; --g-ink: #1d2433 }
 .goose.held { cursor: grabbing; z-index: 30 }
 .goose.hidden { visibility: hidden }
-.goose-clip { width: 100%; height: 100% }
-.goose.sink .goose-clip, .goose.emerge .goose-clip { overflow: hidden }
+.goose.clipped { clip-path: polygon(-300% -300%, 400% -300%, 400% calc(100% - 9px), -300% calc(100% - 9px)) }
+.goose-flip { width: 100%; height: 100%; transition: transform .28s cubic-bezier(.3, 1.3, .6, 1) }
 .goose[data-dir='-1'] .goose-flip { transform: scaleX(-1) }
 .goose-svg { display: block; width: 100%; height: 100%; overflow: visible }
-.goose.sink .goose-svg { animation: sink .9s ease-in forwards }
-.goose.emerge .goose-svg { animation: emerge .9s cubic-bezier(.3, 1.45, .5, 1) }
-@keyframes sink { 20% { transform: translateY(-6px) } to { transform: translateY(100%) } }
-@keyframes emerge { from { transform: translateY(100%) } }
-.goose.held .goose-svg { animation: wobble .35s ease-in-out infinite alternate; transform-origin: 50% 20% }
-@keyframes wobble { from { transform: rotate(-7deg) } to { transform: rotate(7deg) } }
+.goose-svg .g-bodyshape, .goose-svg .g-headshape { fill: var(--g-body); stroke: var(--g-line); stroke-width: 2.4; stroke-linejoin: round }
+.goose-svg .g-belly { fill: var(--g-belly) }
+.goose-svg .g-wing { fill: var(--g-wing); stroke: var(--g-line); stroke-width: 2.2; stroke-linejoin: round }
+.goose-svg .g-wing.far { fill: #5f8fca }
+.goose-svg .g-neck-o { fill: none; stroke: var(--g-line); stroke-width: 15; stroke-linecap: round }
+.goose-svg .g-neck { fill: none; stroke: var(--g-body); stroke-width: 10.4; stroke-linecap: round }
+.goose-svg .g-beak { fill: var(--g-beak); stroke: var(--g-beak-line); stroke-width: 1.4; stroke-linejoin: round }
+.goose-svg .g-leg { stroke: var(--g-beak); stroke-width: 3.6; stroke-linecap: round }
+.goose-svg .g-foot { fill: var(--g-beak); stroke: var(--g-beak-line); stroke-width: 1.1; stroke-linejoin: round }
+.goose-svg .g-ink { fill: var(--g-ink) }
+.goose-svg .g-shine, .goose-svg .g-white { fill: #fff }
+.goose-svg .g-white { stroke: var(--g-ink); stroke-width: 1.2 }
+.goose-svg .g-line { fill: none; stroke: var(--g-ink); stroke-width: 2; stroke-linecap: round }
+.goose-svg .g-line.thick { stroke-width: 2.6 }
+.goose-svg .g-line.spin { transform-box: fill-box; transform-origin: center; animation: spin 1s linear infinite }
+@keyframes spin { to { transform: rotate(360deg) } }
+.goose-svg .g-brow { fill: none; stroke: var(--g-ink); stroke-width: 2.3; stroke-linecap: round }
+.goose-svg .g-brow.thick { stroke-width: 3 }
+.goose-svg .g-blush { fill: #ff8fab; opacity: .65 }
+.goose-svg .g-shadow { fill: rgb(0 0 0 / .13) }
+.goose-svg .g-hat { fill: #e23b3b; stroke: #9e1c1c; stroke-width: 1.4; stroke-linejoin: round }
+.goose-svg .g-fluff { fill: #fff; stroke: #d6d6de; stroke-width: 1 }
+.goose-svg .g-water path:first-child { fill: light-dark(rgb(110 170 230 / .78), rgb(60 120 190 / .8)) }
+.goose-svg .g-water-line { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: .8 }
 
-.goose-svg .g-body path:first-child, .goose-svg .g-head circle:first-child { fill: #fff; stroke: #c9c9d1; stroke-width: 1.4 }
-.goose-svg .g-wing { fill: #eceef3; stroke: #c9c9d1; stroke-width: 1.2 }
-.goose-svg .g-neck-line { fill: none; stroke: #c9c9d1; stroke-width: 12; stroke-linecap: round }
-.goose-svg .g-neck { fill: none; stroke: #fff; stroke-width: 9.4; stroke-linecap: round }
-.goose-svg .g-beak { fill: #ff8a1f; stroke: #e06d00; stroke-width: .8 }
-.goose-svg .g-eye { fill: #1c1c1e }
-.goose-svg .g-leg path:first-child { stroke: #ff8a1f; stroke-width: 3.4; stroke-linecap: round }
-.goose-svg .g-foot { fill: #ff8a1f }
-.goose-svg .g-shadow { fill: rgb(0 0 0 / .12) }
-.g-neckwrap, .g-neck, .g-neck-line, .g-head, .g-leg, .g-beak-bottom { transition: transform .25s cubic-bezier(.3, 1.4, .6, 1) }
-.g-neckwrap, .g-neck, .g-neck-line { transform-origin: 64px 60px }
-.g-leg-back { transform-origin: 44px 74px }
-.g-leg-front { transform-origin: 55px 74px }
-.g-beak-bottom { transform-origin: 78.5px 28px }
-.goose.walk .g-leg-back { animation: step .42s ease-in-out infinite alternate }
-.goose.walk .g-leg-front { animation: step .42s ease-in-out infinite alternate-reverse }
-.goose.walk .g-body, .goose.walk .g-neckwrap { animation: bob .21s ease-in-out infinite alternate }
-.goose.held .g-leg-back { animation: step .12s linear infinite alternate }
-.goose.held .g-leg-front { animation: step .12s linear infinite alternate-reverse }
-@keyframes step { from { transform: rotate(-20deg) } to { transform: rotate(20deg) } }
-@keyframes bob { to { transform: translateY(-1.6px) } }
-.goose.peck .g-neckwrap { animation: peck .75s ease-in-out 2 }
-@keyframes peck { 0%, 100% { transform: rotate(0) } 35%, 65% { transform: rotate(72deg) } 50% { transform: rotate(62deg) } }
-/* Honk: neck stretches up and forward, beak opens. */
-.goose.honk .g-neckwrap { transform: rotate(12deg) }
-.goose.honk .g-neck, .goose.honk .g-neck-line { transform: scaleY(1.6) }
-.goose.honk .g-head { transform: translate(3.6px, -17px) }
-.goose.honk .g-beak-bottom { animation: beak .24s ease-in-out 4 alternate }
-@keyframes beak { to { transform: rotate(24deg) } }
-.honk-bubble { position: absolute; top: -34px; left: 58%; padding: 4px 10px; border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: var(--shadow-lift);
-  font-weight: 800; font-size: .95rem; letter-spacing: .02em; white-space: nowrap; pointer-events: none; animation: pop .3s cubic-bezier(.3, 1.6, .5, 1) }
-.goose[data-dir='-1'] .honk-bubble { left: auto; right: 58% }
-@keyframes pop { from { transform: scale(.3); opacity: 0 } }
-.puddle { position: fixed; z-index: 0; width: 104px; height: 26px; margin: -13px 0 0 -52px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, light-dark(#7fb2e5, #2e5f8f), light-dark(#a9cdf0, #3f77ab) 70%, transparent 100%);
-  box-shadow: 0 0 0 2px light-dark(rgb(90 140 200 / .35), rgb(120 170 220 / .3)); animation: puddle-in .45s cubic-bezier(.3, 1.4, .5, 1) }
-.puddle.closing { animation: puddle-out .55s ease-in forwards }
-@keyframes puddle-in { from { transform: scale(0) } }
-@keyframes puddle-out { to { transform: scale(0); opacity: 0 } }
+/* Puddles grow in with a wobble, ripple while open, and drain smoothly. */
+.puddle { position: fixed; z-index: 0; width: 120px; height: 30px; margin: -15px 0 0 -60px; pointer-events: none;
+  border-radius: 48% 52% 50% 50% / 55% 50% 50% 45%;
+  background: radial-gradient(ellipse at 40% 40%, light-dark(#cfe6fb, #5d8fc4) 0 18%, light-dark(#8fc0ee, #3a6ea6) 45%, light-dark(#6aa6e0, #2c5a8c) 100%);
+  box-shadow: inset 0 -3px 0 light-dark(rgb(40 90 150 / .25), rgb(0 0 0 / .3)), 0 0 0 2px light-dark(rgb(90 140 200 / .3), rgb(120 170 220 / .25));
+  animation: puddle-in .7s cubic-bezier(.25, 1.5, .5, 1) both }
+.puddle.closing { animation: puddle-out .85s cubic-bezier(.5, 0, .75, .3) forwards }
+@keyframes puddle-in { from { transform: scale(.05, .2); opacity: 0 } 60% { opacity: 1 } }
+@keyframes puddle-out { to { transform: scale(.1, .25); opacity: 0 } }
+.ripple { position: absolute; inset: 22% 25%; border: 2px solid rgb(255 255 255 / .7); border-radius: 50%; animation: ripple 1.8s ease-out infinite }
+.ripple.r2 { animation-delay: .9s }
+@keyframes ripple { from { transform: scale(.3); opacity: .9 } to { transform: scale(1.5); opacity: 0 } }
+.pond { position: absolute; left: 50%; bottom: 0; width: 140px; height: 34px; margin-left: -70px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 45% 40%, light-dark(#cfe6fb, #5d8fc4) 0 15%, light-dark(#8fc0ee, #3a6ea6) 50%, light-dark(rgb(106 166 224 / .9), rgb(44 90 140 / .9)) 100%);
+  transform: scale(0); opacity: 0; transition: transform .6s cubic-bezier(.25, 1.4, .5, 1), opacity .4s }
+.pond.on { transform: none; opacity: 1 }
+.splash { position: fixed; z-index: 5; width: 0; height: 0; pointer-events: none }
+.splash span { position: absolute; border-radius: 50%; background: light-dark(#7fb6ea, #6aa6e0); animation: drop .75s cubic-bezier(.2, .7, .4, 1) forwards }
+@keyframes drop { 0% { transform: translate(0, 0) scale(1) } 55% { transform: translate(var(--dx), var(--dy)) } 100% { transform: translate(calc(var(--dx) * 1.3), 14px) scale(.4); opacity: 0 } }
 
-/* Winter */
-.snow { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; pointer-events: none; color: var(--snow); outline-color: var(--snow-edge) }
-.lights { position: fixed; left: 0; right: 0; z-index: 2; height: 20px; pointer-events: none }
-.lights svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
-.lights path { fill: none; stroke: light-dark(#3d4a3d, #8a9a8a); stroke-width: 1.4; vector-effect: non-scaling-stroke }
-.bulb { position: absolute; top: 8px; width: 11px; height: 17px; margin-left: -5.5px; border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%; pointer-events: auto; cursor: pointer;
-  background: var(--bulb); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--bulb) 70%, transparent); animation: twinkle 2s ease-in-out infinite; transition: background-color .2s }
-.bulb::before { content: ''; position: absolute; top: -4px; left: 2.5px; width: 6px; height: 5px; border-radius: 1px; background: light-dark(#4a4a4f, #9a9aa2) }
-.bulb:active { transform: scale(1.3) }
-@keyframes twinkle { 50% { opacity: .55; box-shadow: 0 0 4px 0 color-mix(in srgb, var(--bulb) 50%, transparent) } }
+/* Winter canvas sits above the page; it ignores the pointer itself. */
+.snow { position: fixed; inset: 0; z-index: 3; width: 100vw; height: 100vh; pointer-events: none; color: var(--snow); outline-color: var(--snow-edge) }
+html.snow-on, html.snow-on body { touch-action: none; overscroll-behavior: none }

@@ -12,13 +12,13 @@ npm run build    # one self-contained file in dist/index.html
 
 ## Features
 
-- **Home**: one Practice button, plus a goose who wanders the screen (drag him, tap him to honk; he pecks, honks, and pops out of puddles). In December it snows, the drift builds up until a snowplow clears it (tap the drift to call it), and lights hang along the top. With one plan it starts today's session; with several it asks which plan; with none it opens Quick session
+- **Home**: one Practice button, plus a hand-drawn blue goose who walks, swims, pecks, stretches up to honk, dives into puddles and pulls faces. Tap him for a questioning look; pick him up and he flaps and squawks. In December the home screen gets snow instead (the goose can join in a Santa hat): snow settles on the Practice button and spills into a drift, you can roll snowballs, throw them (at the lights, or the goose), stack three into a snowman, and drag the snowplow around.
 - **My plans**: tailored long-term plans. Pick instrument, level, minutes per day, pieces from your repertoire and an optional event date. Each day the app generates a timed session (warm-up, piece blocks, support, review), rotating pieces and moving from learning to polishing (4 weeks out) to performance (final week)
 - **Quick session**: the one-off plan builder (instrument, level, goal, time)
 - **Session timer**: counts down each segment and logs the session when you finish; it keeps running while you visit other pages
 - **Metronome**: bottom sheet from the header icon; woodblock tick, ±4 bpm, tap tempo, beats per bar with accented downbeat. Keeps playing while the sheet is closed
 - **Repertoire tracker** and **Progress dashboard** (weekly goal, 7-day chart, streak, time by goal, history)
-- **Settings**: dark mode (or match system), colour themes, header style, spacing, text size, goose and seasonal decorations on/off
+- **Settings**: dark mode (or match system), colour themes, header style, spacing, text size, goose, goose sounds and seasonal decorations on/off
 - Data is saved in the browser with localStorage
 
 ## Project structure
@@ -31,8 +31,8 @@ src/
   components/
     ui.jsx          icons, iOS switch, segmented control, side menu, bottom sheet
     Home.jsx        Practice button
-    Goose.jsx       the home-screen goose
-    Winter.jsx      December snow, snowplow and lights
+    Goose.jsx       the home-screen goose (spring-driven poses, faces)
+    Winter.jsx      December snow scene: drift, snowballs, snowmen, plow, lights
     Session.jsx     timer ring and segment list
     QuickSession.jsx  one-off plan builder
     Plans.jsx       long-term plans: list, form, plan chooser
@@ -41,6 +41,8 @@ src/
     Progress.jsx    dashboard
     Settings.jsx    appearance settings
   session.js        running-session state (timer)
+  sfx.js            synthesized goose calls and snow/glass sounds
+  scene.js          lets snowballs find the goose
   metronome.js      Web Audio metronome engine
   storage.js        localStorage hook and date helpers
   sampleData.js     sample data the app opens with

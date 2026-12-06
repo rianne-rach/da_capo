@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Icon, Toggle, Segmented } from './ui.jsx'
+import { gooseOn, winterOn } from './Home.jsx'
+import { isWinter } from './Winter.jsx'
 
-export const DEFAULT_SETTINGS = { auto: true, dark: false, accent: 'velvet', header: 'color', density: 'comfortable', text: 'standard', goose: true, seasonal: true }
+export const DEFAULT_SETTINGS = { auto: true, dark: false, accent: 'velvet', header: 'color', density: 'comfortable', text: 'standard', seasonal: true, gooseSounds: true }
 
 const ACCENTS = [
   ['velvet', 'Velvet', '#c2335a'],
@@ -59,14 +61,20 @@ export default function Settings({ settings, setSettings, onReset }) {
       <div className="group">
         <div className="row">
           <span className="label"><span className="tile orange"><Icon name="goose" /></span>Goose</span>
-          <Toggle checked={settings.goose !== false} onChange={set('goose')} label="Show the goose" />
+          <Toggle checked={gooseOn(settings)} onChange={(v) => setSettings({ ...settings, gooseMode: v ? 'on' : 'off' })} label="Show the goose" />
+        </div>
+        <div className="row">
+          <span className="label"><span className="tile red"><Icon name="sound" /></span>Goose sounds</span>
+          <Toggle checked={settings.gooseSounds !== false} onChange={set('gooseSounds')} label="Goose sounds" />
         </div>
         <div className="row">
           <span className="label"><span className="tile teal"><Icon name="snow" /></span>Seasonal decorations</span>
-          <Toggle checked={settings.seasonal !== false} onChange={set('seasonal')} label="Seasonal decorations" />
+          <Toggle checked={winterOn(settings) || (!isWinter() && settings.seasonal !== false)} onChange={set('seasonal')} label="Seasonal decorations" />
         </div>
       </div>
-      <p className="group-note">Drag the goose around or tap him to honk. In December it snows; tap the snowdrift to call the plow.</p>
+      <p className="group-note">{isWinter()
+        ? 'Roll snowballs by dragging along the snowdrift, fling them to throw, and stack three for a snowman. Drag the plow to clear the snow. Turn the goose on and he gets a Santa hat.'
+        : 'Tap the goose for a look, or pick him up and drag him around. Seasonal decorations show up in December.'}</p>
 
       <h3 className="group-label">Color</h3>
       <div className="group">
