@@ -245,3 +245,28 @@ function noiseBurst(dur, freq, vol) {
   src.connect(f).connect(g).connect(master)
   src.start()
 }
+
+// Segment alert for the practice timer. It's a practice tool like the
+// metronome, so it plays even when Sound effects are off, and it's loud
+// enough to hear over an instrument. A bell: a few inharmonic partials with
+// a soft strike and a long decay.
+function bell(t, freq, vol) {
+  for (const [ratio, amp, decay] of [[1, 1, 1.6], [2.01, 0.45, 1], [2.76, 0.25, 0.7], [5.4, 0.12, 0.35]]) {
+    const o = ctx.createOscillator()
+    o.frequency.value = freq * ratio
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(vol * amp, t + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay)
+    o.connect(g).connect(ctx.destination)
+    o.start(t)
+    o.stop(t + decay + 0.05)
+  }
+}
+export function chime(final = false) {
+  if (!ctx || ctx.state !== 'running') return
+  const t = ctx.currentTime + 0.02
+  // Next segment: two notes, played twice. Session done: a rising three-note arpeggio.
+  const notes = final ? [[0, 784], [0.18, 988], [0.36, 1175], [0.9, 1568]] : [[0, 988], [0.22, 784], [1.1, 988], [1.32, 784]]
+  for (const [at, f] of notes) bell(t + at, f, 0.22)
+}

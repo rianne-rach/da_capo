@@ -43,7 +43,7 @@ export default function App() {
     const date = Date.now()
     setSessions((prev) => [...prev, { id: uid(), date, minutes, goal, instrument, ...(planId && { planId }) }])
     if (pieceIds.length) setRepertoire((prev) => prev.map((p) => (pieceIds.includes(p.id) ? { ...p, lastPracticed: date } : p)))
-  })
+  }, { alerts: settings.chime !== false })
   const closeSheet = useCallback(() => setSheet(null), [])
 
   function go(id) {

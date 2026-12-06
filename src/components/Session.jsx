@@ -16,7 +16,13 @@ export default function Session({ session }) {
 
   return (
     <div className="session">
-      <section className="card session-hero">
+      {session.cue && (
+        <div key={session.cue.at} className={'cue' + (session.cue.final ? ' final' : '')} role="alert">
+          <span>{session.cue.text}</span>
+          <button className="ghost" onClick={session.dismissCue} aria-label="Dismiss">OK</button>
+        </div>
+      )}
+      <section key={session.cue?.at ?? 'hero'} className={'card session-hero' + (session.cue ? ' flash' : '')}>
         <p className="eyebrow">{plan.planName ?? 'Quick session'}</p>
         <h2>{plan.title}</h2>
         <div className={'ring ' + (seg.kind ?? 'focus')} style={{ '--p': progress }}>
