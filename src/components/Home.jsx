@@ -19,7 +19,7 @@ export default function Home({ plans, settings, onPractice }) {
   return (
     <>
       {winterOn(settings) && !still() && <Winter />}
-      {gooseOn(settings) && <Goose hat={winterOn(settings)} sound={settings.gooseSounds !== false} />}
+      {gooseOn(settings) && <Goose hat={winterOn(settings)} sound={settings.sounds !== false} />}
       <div className="home">
         <p className="greet">{greeting}</p>
         <button className="practice-btn" onClick={onPractice}>

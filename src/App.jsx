@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Home from './components/Home.jsx'
 import Session from './components/Session.jsx'
 import QuickSession from './components/QuickSession.jsx'
@@ -11,6 +11,7 @@ import { Drawer, Icon, Sheet } from './components/ui.jsx'
 import { generateDailyPlan } from './engine/recommend.js'
 import { useMetronome } from './metronome.js'
 import { useSession } from './session.js'
+import { setSoundEffects } from './sfx.js'
 import { useStored, uid } from './storage.js'
 import { sampleRepertoire, sampleSessions, sampleProfile, sampleWeeklyGoal, samplePlans } from './sampleData.js'
 import './App.css'
@@ -36,6 +37,7 @@ export default function App() {
   const [plans, setPlans] = useStored('practicePlans', samplePlans)
   const [settings, setSettings] = useStored('settings', DEFAULT_SETTINGS)
   useApplySettings(settings)
+  useEffect(() => setSoundEffects(settings.sounds !== false), [settings.sounds])
   const metronome = useMetronome()
   const session = useSession(({ minutes, goal, instrument, pieceIds = [], planId }) => {
     const date = Date.now()

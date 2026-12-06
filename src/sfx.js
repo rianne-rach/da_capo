@@ -3,17 +3,31 @@
 // page has been touched once.
 
 let ctx = null
+let master = null
+let enabled = true
 const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null
 
 function unlock() {
   try {
-    ctx ??= new AC()
+    if (!ctx) {
+      ctx = new AC()
+      master = ctx.createGain()
+      master.gain.value = enabled ? 1 : 0
+      master.connect(ctx.destination)
+    }
     ctx.resume()
   } catch { /* no audio */ }
 }
 if (AC) window.addEventListener('pointerdown', unlock, { capture: true })
 
-const ready = () => ctx && ctx.state === 'running'
+const ready = () => enabled && ctx && ctx.state === 'running'
+
+// Settings > Sound effects. Muting also silences anything already playing,
+// like the plow engine.
+export function setSoundEffects(on) {
+  enabled = on
+  if (master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05)
+}
 
 // A goose call is a nasal, brassy vowel. Each call is built sample by sample:
 // a harmonic-rich voice shaped by vocal formants (with a nasal dip), a pitch
@@ -83,7 +97,7 @@ export function gooseSound(kind, { volume = 0.1, times = 1 } = {}) {
       lp.frequency.value = 2300
       const g = ctx.createGain()
       g.gain.value = volume
-      src.connect(lp).connect(g).connect(ctx.destination)
+      src.connect(lp).connect(g).connect(master)
       src.start(ctx.currentTime + i * (buf.duration / rate + 0.07))
     }
   } catch { /* ignore */ }
@@ -98,7 +112,7 @@ export function tinkle() {
   const lp = ctx.createBiquadFilter()
   lp.type = 'lowpass'
   lp.frequency.value = 4200
-  lp.connect(ctx.destination)
+  lp.connect(master)
   for (let i = 0; i < 5; i++) {
     const t = t0 + i * 0.035 + Math.random() * 0.02
     const osc = ctx.createOscillator()
@@ -121,7 +135,7 @@ export function plowEngine() {
   const now = () => ctx.currentTime
   const out = ctx.createGain()
   out.gain.value = 0
-  out.connect(ctx.destination)
+  out.connect(master)
   const chug = ctx.createGain()
   chug.gain.value = 0.7
   chug.connect(out)
@@ -159,7 +173,7 @@ export function plowEngine() {
   bp.Q.value = 0.7
   const scrape = ctx.createGain()
   scrape.gain.value = 0
-  noise.connect(bp).connect(scrape).connect(ctx.destination)
+  noise.connect(bp).connect(scrape).connect(master)
   ;[low, mid, lfo, noise].forEach((n) => n.start())
   // Starting up: a quick rev.
   out.gain.setTargetAtTime(0.07, now(), 0.05)
@@ -195,7 +209,7 @@ export function plowEngine() {
         g.gain.linearRampToValueAtTime(0.016, t + 0.02)
         g.gain.setValueAtTime(0.016, t + 0.4)
         g.gain.linearRampToValueAtTime(0.0001, t + 0.44)
-        o.connect(g).connect(ctx.destination)
+        o.connect(g).connect(master)
         o.start(t)
         o.stop(t + 0.46)
       }
@@ -228,6 +242,6 @@ function noiseBurst(dur, freq, vol) {
   f.frequency.value = freq
   const g = ctx.createGain()
   g.gain.value = vol
-  src.connect(f).connect(g).connect(ctx.destination)
+  src.connect(f).connect(g).connect(master)
   src.start()
 }

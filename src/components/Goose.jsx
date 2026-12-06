@@ -15,7 +15,7 @@ import { gooseSound } from '../sfx.js'
 // wings...), so moves flow into each other. React only re-renders for the
 // small splash effects; everything else is written straight to the scene.
 
-const W = 250 // canvas size, px (square)
+const W = 150 // canvas size, px (square)
 const VIEW = 3.5 // world units across the canvas
 const PPU = W / VIEW
 const CAM_Y = 1.15

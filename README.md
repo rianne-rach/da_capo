@@ -18,7 +18,7 @@ npm run build    # one self-contained file in dist/index.html
 - **Session timer**: counts down each segment and logs the session when you finish; it keeps running while you visit other pages
 - **Metronome**: bottom sheet from the header icon; woodblock tick, ±4 bpm, tap tempo, beats per bar with accented downbeat. Keeps playing while the sheet is closed
 - **Repertoire tracker** and **Progress dashboard** (weekly goal, 7-day chart, streak, time by goal, history)
-- **Settings**: dark mode (or match system), colour themes, header style, spacing, text size, goose, goose sounds and seasonal decorations on/off
+- **Settings**: dark mode (or match system), colour themes, header style, spacing, text size, goose and seasonal decorations on/off, sound effects on/off
 - Data is saved in the browser with localStorage
 
 ## Project structure

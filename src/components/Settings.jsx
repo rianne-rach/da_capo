@@ -3,10 +3,10 @@ import { Icon, Toggle, Segmented } from './ui.jsx'
 import { gooseOn, winterOn } from './Home.jsx'
 import { isWinter } from './Winter.jsx'
 
-export const DEFAULT_SETTINGS = { auto: true, dark: false, accent: 'velvet', header: 'color', density: 'comfortable', text: 'standard', seasonal: true, gooseSounds: true }
+export const DEFAULT_SETTINGS = { auto: true, dark: false, accent: 'velvet', header: 'color', density: 'comfortable', text: 'standard', seasonal: true, sounds: true }
 
 const ACCENTS = [
-  ['velvet', 'Pink', '#e0577a'],
+  ['velvet', 'Pink', '#ff5c93'],
   ['burgundy', 'Burgundy', '#8c1c3a'],
   ['ocean', 'Ocean', '#1a73d9'],
   ['forest', 'Forest', '#2f8f4e'],
@@ -65,10 +65,6 @@ export default function Settings({ settings, setSettings, onReset }) {
           <Toggle checked={gooseOn(settings)} onChange={(v) => setSettings({ ...settings, gooseMode: v ? 'on' : 'off' })} label="Show the goose" />
         </div>
         <div className="row">
-          <span className="label"><span className="tile red"><Icon name="sound" /></span>Goose sounds</span>
-          <Toggle checked={settings.gooseSounds !== false} onChange={set('gooseSounds')} label="Goose sounds" />
-        </div>
-        <div className="row">
           <span className="label"><span className="tile teal"><Icon name="snow" /></span>Seasonal decorations</span>
           <Toggle checked={winterOn(settings) || (!isWinter() && settings.seasonal !== false)} onChange={set('seasonal')} label="Seasonal decorations" />
         </div>
@@ -76,6 +72,15 @@ export default function Settings({ settings, setSettings, onReset }) {
       <p className="group-note">{isWinter()
         ? 'Roll snowballs by dragging along the snowdrift, fling them to throw, and stack three for a snowman. Drag the plow to clear the snow. Turn the goose on and he gets a Santa hat.'
         : 'Tap the goose for a look, or pick him up and drag him around. Seasonal decorations show up in December.'}</p>
+
+      <h3 className="group-label">Sound</h3>
+      <div className="group">
+        <div className="row">
+          <span className="label"><span className="tile red"><Icon name="sound" /></span>Sound effects</span>
+          <Toggle checked={settings.sounds !== false} onChange={set('sounds')} label="Sound effects" />
+        </div>
+      </div>
+      <p className="group-note">The goose, snowballs, glass and snowplow. The metronome always plays.</p>
 
       <h3 className="group-label">Color</h3>
       <div className="group">
