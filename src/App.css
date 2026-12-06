@@ -326,24 +326,30 @@ select.status { min-height: 36px; padding: 0 12px; border-radius: 999px; font-si
   .row:has(.segmented) { flex-wrap: wrap; padding-block: 10px }
 }
 
-/* The goose (soft blue, hand-drawn outline; see components/Goose.jsx) */
-.goose { position: fixed; left: 0; top: 0; z-index: 0; width: 110px; height: 110px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
-  --g-line: #2f5592; --g-body: #8ab8ee; --g-belly: #b7d4f6; --g-wing: #74a4dd; --g-beak: #ff9b3d; --g-beak-line: #c4620f; --g-ink: #1d2433 }
+/* The goose: flat bright blue with soft shading, ink-black details (see components/Goose.jsx) */
+.goose { position: fixed; left: 0; top: 0; z-index: 0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  --g-ink: #1b1d24; --g-beak-line: #c4620f }
 .goose.held { cursor: grabbing; z-index: 30 }
 .goose.hidden { visibility: hidden }
-.goose.clipped { clip-path: polygon(-300% -300%, 400% -300%, 400% calc(100% - 9px), -300% calc(100% - 9px)) }
-.goose-flip { width: 100%; height: 100%; transition: transform .28s cubic-bezier(.3, 1.3, .6, 1) }
-.goose[data-dir='-1'] .goose-flip { transform: scaleX(-1) }
+.goose.clipped { clip-path: polygon(-300% -300%, 400% -300%, 400% calc(100% - 7px), -300% calc(100% - 7px)) }
 .goose-svg { display: block; width: 100%; height: 100%; overflow: visible }
-.goose-svg .g-bodyshape, .goose-svg .g-headshape { fill: var(--g-body); stroke: var(--g-line); stroke-width: 2.4; stroke-linejoin: round }
-.goose-svg .g-belly { fill: var(--g-belly) }
-.goose-svg .g-wing { fill: var(--g-wing); stroke: var(--g-line); stroke-width: 2.2; stroke-linejoin: round }
-.goose-svg .g-wing.far { fill: #5f8fca }
-.goose-svg .g-neck-o { fill: none; stroke: var(--g-line); stroke-width: 15; stroke-linecap: round }
-.goose-svg .g-neck { fill: none; stroke: var(--g-body); stroke-width: 10.4; stroke-linecap: round }
-.goose-svg .g-beak { fill: var(--g-beak); stroke: var(--g-beak-line); stroke-width: 1.4; stroke-linejoin: round }
-.goose-svg .g-leg { stroke: var(--g-beak); stroke-width: 3.6; stroke-linecap: round }
-.goose-svg .g-foot { fill: var(--g-beak); stroke: var(--g-beak-line); stroke-width: 1.1; stroke-linejoin: round }
+.goose-svg .g-bodyshape, .goose-svg .g-headshape { stroke: #2a64c4; stroke-width: .8; stroke-opacity: .5 }
+.goose-svg .g-belly { fill: #7ab8ff; opacity: .55 }
+.goose-svg .g-cheek-shade { fill: #1f58b8; opacity: .14 }
+.goose-svg .g-wing { stroke: none }
+.goose-svg .g-wing.far { fill: #2b6bd0 }
+.goose-svg .g-ink-line { fill: none; stroke: var(--g-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.goose-svg .g-ink-line.thin { stroke-width: 1.1; opacity: .7 }
+.goose-svg .g-neck-o { fill: none; stroke: #2a64c4; stroke-width: 11.6; stroke-linecap: round; stroke-opacity: .55 }
+.goose-svg .g-neck { fill: none; stroke-width: 10.6; stroke-linecap: round }
+.goose-svg .g-neck-shine { fill: none; stroke: #b6daff; stroke-width: 2.2; stroke-linecap: round; opacity: .55; transform: translate(-2.4px, 0) }
+.goose-svg .g-beak { stroke: var(--g-beak-line); stroke-width: 1; stroke-linejoin: round }
+.goose-svg .g-beak-mid { fill: none; stroke: var(--g-beak-line); stroke-width: 1 }
+.goose-svg .g-nostril { fill: #a14f0c }
+.goose-svg .g-smile { fill: none; stroke: var(--g-ink); stroke-width: 1.3; stroke-linecap: round }
+.goose-svg .g-leg { fill: none; stroke: var(--g-ink); stroke-width: 2.3; stroke-linecap: round }
+.goose-svg .g-foot { fill: var(--g-ink); stroke: var(--g-ink); stroke-width: 1.2; stroke-linejoin: round }
+.goose-svg .g-legset.far { opacity: .55 }
 .goose-svg .g-ink { fill: var(--g-ink) }
 .goose-svg .g-shine, .goose-svg .g-white { fill: #fff }
 .goose-svg .g-white { stroke: var(--g-ink); stroke-width: 1.2 }
@@ -353,11 +359,11 @@ select.status { min-height: 36px; padding: 0 12px; border-radius: 999px; font-si
 @keyframes spin { to { transform: rotate(360deg) } }
 .goose-svg .g-brow { fill: none; stroke: var(--g-ink); stroke-width: 2.3; stroke-linecap: round }
 .goose-svg .g-brow.thick { stroke-width: 3 }
-.goose-svg .g-blush { fill: #ff8fab; opacity: .65 }
-.goose-svg .g-shadow { fill: rgb(0 0 0 / .13) }
+.goose-svg .g-blush { fill: #ff8fab; opacity: .6 }
+.goose-svg .g-shadow { fill: rgb(0 0 0 / .2) }
 .goose-svg .g-hat { fill: #e23b3b; stroke: #9e1c1c; stroke-width: 1.4; stroke-linejoin: round }
 .goose-svg .g-fluff { fill: #fff; stroke: #d6d6de; stroke-width: 1 }
-.goose-svg .g-water path:first-child { fill: light-dark(rgb(110 170 230 / .78), rgb(60 120 190 / .8)) }
+.goose-svg .g-water ellipse { fill: light-dark(rgb(110 170 230 / .8), rgb(60 120 190 / .82)) }
 .goose-svg .g-water-line { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: .8 }
 
 /* Puddles grow in with a wobble, ripple while open, and drain smoothly. */

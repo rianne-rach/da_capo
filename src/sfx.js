@@ -15,16 +15,23 @@ if (AC) window.addEventListener('pointerdown', unlock, { capture: true })
 
 const ready = () => ctx && ctx.state === 'running'
 
-// A goose call is a nasal, buzzy vowel: a harmonic-rich tone shaped by vocal
-// formants, with a fast pitch swoop and a raspy flutter. Built sample by
-// sample once per call type, then replayed at slightly different speeds.
+// A goose call is a nasal, brassy vowel. Each call is built sample by sample:
+// a harmonic-rich voice shaped by vocal formants (with a nasal dip), a pitch
+// contour with the goose's characteristic upward "break" (a-HONK), a little
+// vibrato and random wobble, then soft-clipped for brassiness. Built once per
+// call type and replayed at slightly different speeds so it never repeats
+// exactly.
 const VOICES = {
-  honk: { dur: 0.3, rough: 0.55, noise: 0.05, f0: (u) => 300 + 230 * Math.min(1, u * 4) - 150 * Math.max(0, u - 0.3) },
-  squawk: { dur: 0.17, rough: 0.9, noise: 0.14, f0: (u) => 480 + 330 * Math.sin(Math.min(1, u * 1.6) * Math.PI) },
-  question: { dur: 0.24, rough: 0.35, noise: 0.03, f0: (u) => 360 - 40 * Math.min(1, u * 2) + 260 * Math.max(0, u - 0.55) },
-  huff: { dur: 0.14, rough: 0.7, noise: 0.25, f0: (u) => 260 - 60 * u },
+  honk: {
+    dur: 0.3, drive: 1.9, wobble: 0.07, noise: 0.03,
+    f0: (u) => (u < 0.16 ? 290 + 40 * (u / 0.16) : u < 0.22 ? 330 + 200 * ((u - 0.16) / 0.06) : 530 + 30 * Math.sin(Math.min(1, (u - 0.22) / 0.4) * Math.PI) - 90 * Math.max(0, u - 0.7) / 0.3),
+    amp: (u) => (u > 0.15 && u < 0.22 ? 0.6 : 1),
+  },
+  squawk: { dur: 0.19, drive: 2.6, wobble: 0.18, noise: 0.1, f0: (u) => 620 + 260 * Math.sin(Math.min(1, u * 1.5) * Math.PI) - 80 * u, amp: () => 1 },
+  question: { dur: 0.25, drive: 1.3, wobble: 0.05, noise: 0.02, f0: (u) => (u < 0.55 ? 400 - 50 * (u / 0.55) : 350 + 260 * ((u - 0.55) / 0.45)), amp: () => 1 },
+  huff: { dur: 0.15, drive: 1.6, wobble: 0.2, noise: 0.35, f0: (u) => 260 - 70 * u, amp: () => 1 },
 }
-const FORMANTS = [[720, 170, 1], [1320, 240, 0.75], [2600, 360, 0.3]]
+const FORMANTS = [[560, 130, 1], [1180, 150, 0.85], [2650, 260, 0.35]]
 const cache = {}
 
 function voiceBuffer(kind) {
@@ -36,20 +43,25 @@ function voiceBuffer(kind) {
   const d = buf.getChannelData(0)
   let phase = 0
   let peak = 0
+  let wob = 0
+  let wobTarget = 0
   for (let i = 0; i < n; i++) {
     const t = i / sr
     const u = t / v.dur
-    const f = v.f0(u) * (1 + (Math.random() - 0.5) * 0.03)
+    if (i % 400 === 0) wobTarget = (Math.random() * 2 - 1) * v.wobble
+    wob += (wobTarget - wob) * 0.004
+    const f = v.f0(u) * (1 + 0.018 * Math.sin(2 * Math.PI * 7 * t) + wob * 0.15)
     phase += (2 * Math.PI * f) / sr
     let s = 0
-    for (let k = 1; k * f < 5200; k++) {
-      let g = 0.03
-      for (const [fc, bw, a] of FORMANTS) g += a * Math.exp(-((k * f - fc) ** 2) / (2 * bw * bw))
-      s += (g * Math.sin(k * phase)) / Math.sqrt(k)
+    for (let k = 1; k * f < 5000; k++) {
+      const fk = k * f
+      let g = 0.02 - 0.5 * Math.exp(-((fk - 900) ** 2) / (2 * 70 * 70)) * 0.04
+      for (const [fc, bw, a] of FORMANTS) g += a * Math.exp(-((fk - fc) ** 2) / (2 * bw * bw))
+      s += (Math.max(0.005, g) * Math.sin(k * phase)) / k ** 0.7
     }
-    const flutter = 1 - v.rough * 0.5 * (1 + Math.sin(2 * Math.PI * 58 * t + Math.sin(2 * Math.PI * 7 * t)))
-    const env = Math.min(1, t / 0.015) * Math.min(1, (v.dur - t) / 0.06)
-    d[i] = (s * flutter + v.noise * (Math.random() * 2 - 1)) * env
+    const env = Math.min(1, t / 0.008) * Math.min(1, (v.dur - t) / 0.045) * v.amp(u) * (1 + wob)
+    const x = (s * 3 + v.noise * (Math.random() * 2 - 1)) * env
+    d[i] = Math.tanh(x * v.drive)
     peak = Math.max(peak, Math.abs(d[i]))
   }
   for (let i = 0; i < n; i++) d[i] /= peak || 1

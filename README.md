@@ -12,7 +12,7 @@ npm run build    # one self-contained file in dist/index.html
 
 ## Features
 
-- **Home**: one Practice button, plus a hand-drawn blue goose who walks, swims, pecks, stretches up to honk, dives into puddles and pulls faces. Tap him for a questioning look; pick him up and he flaps and squawks. In December the home screen gets snow instead (the goose can join in a Santa hat): snow settles on the Practice button and spills into a drift, you can roll snowballs, throw them (at the lights, or the goose), stack three into a snowman, and drag the snowplow around.
+- **Home**: one Practice button, plus a shaded blue goose (long S-neck, ink legs) who walks, swims, pecks, honks, dives into puddles and plays peek-a-boo behind the Practice button. Tap him and he turns to look at you; pick him up and he flaps and squawks. In December the home screen gets snow instead (the goose can join in a Santa hat): snow settles on the Practice button and spills into a drift, you can roll snowballs, throw them (at the lights, or the goose), stack three into a snowman, and drag the snowplow around.
 - **My plans**: tailored long-term plans. Pick instrument, level, minutes per day, pieces from your repertoire and an optional event date. Each day the app generates a timed session (warm-up, piece blocks, support, review), rotating pieces and moving from learning to polishing (4 weeks out) to performance (final week)
 - **Quick session**: the one-off plan builder (instrument, level, goal, time)
 - **Session timer**: counts down each segment and logs the session when you finish; it keeps running while you visit other pages
