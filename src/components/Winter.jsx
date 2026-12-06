@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { scene } from '../scene.js'
-import { splat, tinkle } from '../sfx.js'
+import { plowEngine, splat, tinkle } from '../sfx.js'
 
 // December on the home screen, drawn on one canvas above the page:
 // - snow falls, settles on the Practice button (spilling off when it's full;
@@ -41,6 +41,10 @@ export default function Winter() {
     let gesture = null
     let samples = []
     let lastBtnRead = 0
+    let engine = null
+    let plowSpeed = 0
+    let plowIdle = 0
+    let plowLastX = plow.x
     let lastPointer = null
     let brushedPress = false
 
@@ -434,7 +438,7 @@ export default function Winter() {
       const dx = nx - plow.x
       if (Math.abs(dx) < 0.3) return
       const dir = dx > 0 ? 1 : -1
-      if (dir !== plow.dir) { dumpLoad(); plow.dir = dir }
+      if (dir !== plow.dir) { dumpLoad(); plow.dir = dir; engine?.beep() }
       plow.x = clamp(nx, -PW * 0.8, w - PW * 0.2)
       // Everything under the plow gets pushed along in front of the blade.
       for (let i = 0; i < pile.length; i++) {
@@ -660,6 +664,20 @@ export default function Winter() {
         }
       }
 
+      // Engine sound follows the plow's speed and load; it idles while held
+      // and shuts off shortly after the plow stops.
+      plowSpeed += (Math.abs(plow.x - plowLastX) / Math.max(dt, 0.001) - plowSpeed) * Math.min(1, dt * 8)
+      plowLastX = plow.x
+      const plowActive = plow.dragging || plow.auto
+      if (plowActive) {
+        plowIdle = 0
+        engine ??= plowEngine()
+      } else plowIdle += dt
+      if (engine) {
+        engine.set(plowSpeed, plow.load)
+        if (plowIdle > 0.6) { engine.stop(); engine = null }
+      }
+
       drawLights(t)
 
       ctx.beginPath()
@@ -760,6 +778,7 @@ export default function Winter() {
 
     return () => {
       cancelAnimationFrame(raf)
+      engine?.stop()
       themeWatch.disconnect()
       root.classList.remove('snow-on')
       window.removeEventListener('resize', resize)

@@ -73,22 +73,119 @@ export function gooseSound(kind, { volume = 0.32, times = 1 } = {}) {
   } catch { /* ignore */ }
 }
 
-// Glass breaking: a few short, bright pings plus a crackle.
+// Glass breaking: a few soft pings plus a crackle, kept quiet and rounded
+// off so it isn't harsh.
+const GLASS_VOLUME = 0.3
 export function tinkle() {
   if (!ready()) return
   const t0 = ctx.currentTime
-  for (let i = 0; i < 6; i++) {
-    const t = t0 + i * 0.03 + Math.random() * 0.02
+  const lp = ctx.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 4200
+  lp.connect(ctx.destination)
+  for (let i = 0; i < 5; i++) {
+    const t = t0 + i * 0.035 + Math.random() * 0.02
     const osc = ctx.createOscillator()
-    osc.frequency.value = 2400 + Math.random() * 3200
+    osc.type = 'triangle'
+    osc.frequency.value = 1600 + Math.random() * 1800
     const g = ctx.createGain()
-    g.gain.setValueAtTime(0.08, t)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18)
-    osc.connect(g).connect(ctx.destination)
+    g.gain.setValueAtTime(0.06 * GLASS_VOLUME, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16)
+    osc.connect(g).connect(lp)
     osc.start(t)
-    osc.stop(t + 0.2)
+    osc.stop(t + 0.18)
   }
-  noiseBurst(0.12, 6000, 0.12)
+  noiseBurst(0.1, 3200, 0.1 * GLASS_VOLUME)
+}
+
+// Snowplow: a diesel rumble that revs with speed and chugs, a scrape that
+// grows with the snow being pushed, and a beep-beep when it changes direction.
+export function plowEngine() {
+  if (!ready()) return null
+  const now = () => ctx.currentTime
+  const out = ctx.createGain()
+  out.gain.value = 0
+  out.connect(ctx.destination)
+  const chug = ctx.createGain()
+  chug.gain.value = 0.7
+  chug.connect(out)
+  const lp = ctx.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 240
+  lp.Q.value = 2
+  lp.connect(chug)
+  const low = ctx.createOscillator()
+  low.type = 'sawtooth'
+  low.frequency.value = 40
+  low.connect(lp)
+  const mid = ctx.createOscillator()
+  mid.type = 'square'
+  mid.frequency.value = 80
+  const midGain = ctx.createGain()
+  midGain.gain.value = 0.35
+  mid.connect(midGain).connect(lp)
+  const lfo = ctx.createOscillator()
+  lfo.frequency.value = 9
+  const lfoDepth = ctx.createGain()
+  lfoDepth.gain.value = 0.3
+  lfo.connect(lfoDepth).connect(chug.gain)
+  // Scrape: looping noise through a bandpass.
+  const sr = ctx.sampleRate
+  const nb = ctx.createBuffer(1, sr, sr)
+  const nd = nb.getChannelData(0)
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1
+  const noise = ctx.createBufferSource()
+  noise.buffer = nb
+  noise.loop = true
+  const bp = ctx.createBiquadFilter()
+  bp.type = 'bandpass'
+  bp.frequency.value = 1300
+  bp.Q.value = 0.7
+  const scrape = ctx.createGain()
+  scrape.gain.value = 0
+  noise.connect(bp).connect(scrape).connect(ctx.destination)
+  ;[low, mid, lfo, noise].forEach((n) => n.start())
+  // Starting up: a quick rev.
+  out.gain.setTargetAtTime(0.16, now(), 0.05)
+  low.frequency.setValueAtTime(40, now())
+  low.frequency.linearRampToValueAtTime(62, now() + 0.25)
+  low.frequency.linearRampToValueAtTime(42, now() + 0.6)
+
+  return {
+    set(speed, load) {
+      const v = Math.min(1, speed / 320)
+      const t = now()
+      out.gain.setTargetAtTime(0.1 + v * 0.1, t, 0.12)
+      low.frequency.setTargetAtTime(42 + v * 34, t, 0.15)
+      mid.frequency.setTargetAtTime(84 + v * 68, t, 0.15)
+      lfo.frequency.setTargetAtTime(9 + v * 12, t, 0.2)
+      lp.frequency.setTargetAtTime(240 + v * 420, t, 0.15)
+      scrape.gain.setTargetAtTime(Math.min(1, load / 500) * Math.min(1, speed / 90) * 0.07, t, 0.08)
+    },
+    beep() {
+      for (let i = 0; i < 2; i++) {
+        const t = now() + i * 0.26
+        const o = ctx.createOscillator()
+        o.type = 'square'
+        o.frequency.value = 1100
+        const g = ctx.createGain()
+        g.gain.setValueAtTime(0.0001, t)
+        g.gain.linearRampToValueAtTime(0.035, t + 0.01)
+        g.gain.setValueAtTime(0.035, t + 0.13)
+        g.gain.linearRampToValueAtTime(0.0001, t + 0.15)
+        o.connect(g).connect(ctx.destination)
+        o.start(t)
+        o.stop(t + 0.16)
+      }
+    },
+    stop() {
+      const t = now()
+      out.gain.setTargetAtTime(0, t, 0.15)
+      scrape.gain.setTargetAtTime(0, t, 0.08)
+      low.frequency.setTargetAtTime(30, t, 0.2)
+      setTimeout(() => [low, mid, lfo, noise].forEach((n) => { try { n.stop() } catch { /* already stopped */ } }), 1200)
+    },
+  }
 }
 
 // Soft crunch of a snowball breaking.
